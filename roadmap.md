@@ -1,0 +1,8 @@
+# Roadmap
+
+- [x] Library of 46 books loaded with volume and page for every page
+- [x] Research assistant with checked quotations
+- [x] Library, quotation search, topics, verification, compare, history, optional sign-in
+- [ ] Meaning-based (embedding) search across all pages — waits on the user's go-ahead (cost and storage)
+- [ ] Scanned page images — no source available yet
+- [ ] Urdu interface labels (answers already available in Urdu)

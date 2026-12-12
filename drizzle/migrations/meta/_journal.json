@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797089267461,
+      "tag": "0000_create_library_and_research_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797089450522,
+      "tag": "0001_add_book_volumes_function",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797089667063,
+      "tag": "0002_lock_library_tables_read_only",
+      "breakpoints": true
+    }
+  ]
+}
