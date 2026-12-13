@@ -222,11 +222,11 @@ export async function verifyQuotation(
     .sort((a, b) => b.length - a.length)
     .slice(0, 6);
   if (distinctive.length >= 3) queries.add(distinctive.join(" & "));
-  const anyQ = buildTsQuery(quote, "any");
-  if (anyQ) queries.add(anyQ);
+  // Common short words match almost every page and make the search too slow, so only rarer words are used here.
+  if (distinctive.length >= 2) queries.add(distinctive.join(" | "));
 
   const found = new Map<number, RawPassage>();
-  const lists = await Promise.all([...queries].map((q) => runSearch(db, q, { limit: 6 })));
+  const lists = await Promise.all([...queries].map((q) => runSearch(db, q, { limit: 6 }).catch(() => [])));
   for (const list of lists) for (const r of list) found.set(r.id, r);
 
   const scored = [...found.values()]
