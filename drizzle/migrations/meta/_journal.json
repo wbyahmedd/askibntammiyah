@@ -29,6 +29,13 @@
       "when": 1797151364863,
       "tag": "0003_bound_search_ranking",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797302257117,
+      "tag": "0004_admin_role_and_site_settings",
+      "breakpoints": true
     }
   ]
 }
