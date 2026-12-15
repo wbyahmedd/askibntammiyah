@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import { listBooks } from "@/lib/library.functions";
 
 const booksQuery = queryOptions({ queryKey: ["books"], queryFn: () => listBooks() });
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/library/")({
 });
 
 function LibraryPage() {
-  const { data: books } = useSuspenseQuery(booksQuery);
+  const books = Route.useLoaderData();
   const subjects = [...new Set(books.map((b) => b.subject))];
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">

@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -42,7 +42,7 @@ const VERDICT = {
 } as const;
 
 function VerifyPage() {
-  const { data: books } = useSuspenseQuery(booksQuery);
+  const books = Route.useLoaderData();
   const { user } = useAuth();
   const navigate = useNavigate();
   const check = useServerFn(checkQuotation);

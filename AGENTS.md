@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Quotations: Arabic shown as a quotation is always cut from the stored page text (`findSpan` in `src/lib/arabic.ts`), never taken from model output; book, volume and page come from the `passages`/`books` rows. Why: the model must not be able to fabricate a quote or reference.
+- `normalizeAr` in `src/lib/arabic.ts` mirrors the SQL function `public.normalize_ar`; change both together. Why: search queries and the stored index must fold text identically.
+- Retrieval is Postgres full-text search via `public.search_passages` (candidates capped before ranking). Why: common Arabic words otherwise make ranking take many seconds.
+- The assistant runs through `src/routes/api/ask.ts` (NDJSON progress stream) and `src/lib/research.server.ts` (plan queries, retrieve, answer, verify). Why: answers take long enough to need visible progress.
+- Pages read first-screen data with `Route.useLoaderData()` (loader calls `ensureQueryData`). Why: the query cache is not sent to the browser, so `useSuspenseQuery` refetched and blanked the page after load.
+- Book texts come from the OpenITI corpus (Shamela editions); `books` and `passages` are read-only to visitors and loaded by import, not by the app.

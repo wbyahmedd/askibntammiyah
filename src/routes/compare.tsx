@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -183,7 +183,7 @@ function Side({ label, books }: { label: string; books: BookInfo[] }) {
 }
 
 function ComparePage() {
-  const { data: books } = useSuspenseQuery(booksQuery);
+  const books = Route.useLoaderData();
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="text-4xl font-semibold">Compare Texts</h1>

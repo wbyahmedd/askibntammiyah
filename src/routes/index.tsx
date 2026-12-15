@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
   GitCompare,
@@ -54,7 +54,7 @@ const SECTIONS = [
 ] as const;
 
 function Index() {
-  const { data: books } = useSuspenseQuery(booksQuery);
+  const books = Route.useLoaderData();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [q, setQ] = useState("");

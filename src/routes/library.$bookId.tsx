@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { CopyButton } from "@/components/passage-bits";
@@ -72,10 +72,8 @@ export const Route = createFileRoute("/library/$bookId")({
 });
 
 function BookPage() {
-  const { bookId } = Route.useParams();
-  const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { data } = useSuspenseQuery(pageQuery(bookId, search));
+  const data = Route.useLoaderData();
   const { book, volumes, page } = data;
   const [vol, setVol] = useState("");
   const [pg, setPg] = useState("");

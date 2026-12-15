@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
@@ -49,10 +49,11 @@ export const Route = createFileRoute("/search")({
     if (deps.mode) s.mode = deps.mode;
     if (deps.book) s.book = deps.book;
     if (deps.o) s.o = deps.o;
-    await Promise.all([
+    const [books, results] = await Promise.all([
       context.queryClient.ensureQueryData(booksQuery),
       context.queryClient.ensureQueryData(resultsQuery(s)),
     ]);
+    return { books, results };
   },
   head: () => ({
     meta: [
@@ -83,8 +84,7 @@ function SearchPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { user } = useAuth();
-  const { data: books } = useSuspenseQuery(booksQuery);
-  const { data: results } = useSuspenseQuery(resultsQuery(search));
+  const { books, results } = Route.useLoaderData();
   const [q, setQ] = useState(search.q ?? "");
   const [mode, setMode] = useState<SearchMode>(search.mode ?? "phrase");
   const [book, setBook] = useState(search.book ?? "");
