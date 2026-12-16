@@ -42,7 +42,7 @@ export async function storeAnswer(
       key,
       question: question.slice(0, 1500),
       language: answer.language,
-      answer: answer as unknown as Json,
+      answer: answer as unknown as NonNullable<Json>,
     });
   } catch (e) {
     console.error("answer cache write failed", e);
