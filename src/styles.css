@@ -199,6 +199,20 @@
   text-align: right;
 }
 
+@utility urdu-text {
+  font-family: "Noto Nastaliq Urdu", var(--font-arabic);
+  font-size: 1.15em;
+  line-height: 2.6;
+  direction: rtl;
+  text-align: right;
+}
+
+@utility hindi-text {
+  font-family: "Noto Sans Devanagari", sans-serif;
+  font-size: 1.08em;
+  line-height: 2;
+}
+
 @utility gold-rule {
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--gold), transparent);

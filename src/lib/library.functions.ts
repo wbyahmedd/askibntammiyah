@@ -8,6 +8,7 @@ import {
   searchLibrary,
   verifyQuotation,
 } from "./library.server";
+import { translatePassage } from "./translation.server";
 
 export const listBooks = createServerFn({ method: "GET" }).handler(async () => {
   return fetchBooks(publicDb());
@@ -80,3 +81,14 @@ export const checkQuotation = createServerFn({ method: "POST" })
       };
     }
   });
+
+export const getPageTranslation = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        passageId: z.number().int().min(1),
+        language: z.enum(["en", "ur", "hi"]),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => translatePassage(data.passageId, data.language));

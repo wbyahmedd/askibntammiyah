@@ -50,6 +50,13 @@
       "when": 1797450981144,
       "tag": "0006_owner_admin_email_update",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797451451108,
+      "tag": "0007_passage_translations",
+      "breakpoints": true
     }
   ]
 }

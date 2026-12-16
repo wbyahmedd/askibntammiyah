@@ -1,13 +1,19 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { CopyButton } from "@/components/passage-bits";
 import { Button } from "@/components/ui/button";
-import { getBookPage } from "@/lib/library.functions";
+import { getBookPage, getPageTranslation } from "@/lib/library.functions";
+import {
+  isReadingLanguage,
+  READING_LANGUAGES,
+  type ReadingLanguage,
+  type TranslationLanguage,
+} from "@/lib/translation";
 import { formatReference } from "@/lib/research-types";
 
-type PageSearch = { seq?: number; v?: number; p?: number };
+type PageSearch = { seq?: number; v?: number; p?: number; lang?: ReadingLanguage };
 
 const pageQuery = (bookId: string, s: PageSearch) =>
   queryOptions({
@@ -37,6 +43,8 @@ export const Route = createFileRoute("/library/$bookId")({
     if (seq !== undefined && seq > 0) out.seq = seq;
     if (v !== undefined) out.v = v;
     if (p !== undefined) out.p = p;
+    const lang = s["lang"];
+    if (isReadingLanguage(lang) && lang !== "ar") out.lang = lang;
     return out;
   },
   loaderDeps: ({ search }) => ({ seq: search.seq, v: search.v, p: search.p }),
@@ -51,7 +59,7 @@ export const Route = createFileRoute("/library/$bookId")({
     meta: loaderData
       ? [
           { title: `${loaderData.book.titleEn} — Ibn Taymiyyah Digital Library` },
-          { name: "description", content: `${loaderData.book.description} Read it page by page in Arabic.` },
+          { name: "description", content: `${loaderData.book.description} Read it page by page in Arabic, English, Urdu or Hindi.` },
           { property: "og:title", content: `${loaderData.book.titleEn} — ${loaderData.book.titleAr}` },
           { property: "og:description", content: loaderData.book.description },
           { property: "og:type", content: "book" },
@@ -75,6 +83,9 @@ function BookPage() {
   const navigate = Route.useNavigate();
   const data = Route.useLoaderData();
   const { book, volumes, page } = data;
+  const lang: ReadingLanguage = Route.useSearch().lang ?? "ar";
+  const withLang = (s: { seq?: number; v?: number; p?: number }): PageSearch =>
+    lang === "ar" ? s : { ...s, lang };
   const [vol, setVol] = useState("");
   const [pg, setPg] = useState("");
   const edition = [book.editor ? `ed. ${book.editor}` : null, book.publisher, book.edition]
@@ -114,7 +125,7 @@ function BookPage() {
               key={v.volume}
               from={Route.fullPath}
               to="."
-              search={{ seq: v.firstSeq }}
+              search={withLang({ seq: v.firstSeq })}
               className={`rounded-md border px-3 py-1 text-sm ${
                 page?.volume === v.volume
                   ? "border-primary bg-primary text-primary-foreground"
@@ -133,7 +144,7 @@ function BookPage() {
             const v = Number(vol);
             const p = Number(pg);
             if (!Number.isInteger(v) || !Number.isInteger(p) || !vol || !pg) return;
-            void navigate({ to: ".", search: { v, p } });
+            void navigate({ to: ".", search: withLang({ v, p }) });
           }}
         >
           <label className="text-sm">
@@ -176,9 +187,33 @@ function BookPage() {
               {page.section}
             </p>
           )}
-          <div className="arabic-text mt-4 whitespace-pre-line rounded-xl border border-border bg-card p-5 shadow-soft sm:p-8">
-            {page.content}
+          <div role="group" aria-label="Reading language" className="mt-4 flex flex-wrap gap-2">
+            {READING_LANGUAGES.map((l) => (
+              <Link
+                key={l.code}
+                from={Route.fullPath}
+                to="."
+                search={l.code === "ar" ? { seq: page.seq } : { seq: page.seq, lang: l.code }}
+                resetScroll={false}
+                aria-current={lang === l.code ? "true" : undefined}
+                title={l.name}
+                className={`rounded-md border px-3 py-1.5 text-sm font-medium ${
+                  lang === l.code
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card hover:border-gold"
+                }`}
+              >
+                {l.label}
+              </Link>
+            ))}
           </div>
+          {lang === "ar" ? (
+            <div className="arabic-text mt-4 whitespace-pre-line rounded-xl border border-border bg-card p-5 shadow-soft sm:p-8">
+              {page.content}
+            </div>
+          ) : (
+            <TranslatedPage key={`${page.id}-${lang}`} passageId={page.id} language={lang} original={page.content} />
+          )}
           <p className="mt-2 text-xs text-muted-foreground">
             Numbered notes and text below a line of underscores are the editor's footnotes, not
             Ibn Taymiyyah's words. No scanned page image is available for this page.
@@ -186,7 +221,7 @@ function BookPage() {
           <div className="mt-4 flex justify-between gap-2">
             {page.seq > 1 ? (
               <Button asChild variant="outline">
-                <Link from={Route.fullPath} to="." search={{ seq: page.seq - 1 }}>
+                <Link from={Route.fullPath} to="." search={withLang({ seq: page.seq - 1 })}>
                   <ChevronLeft />
                   Previous page
                 </Link>
@@ -196,7 +231,7 @@ function BookPage() {
             )}
             {page.seq < book.pageCount && (
               <Button asChild variant="outline">
-                <Link from={Route.fullPath} to="." search={{ seq: page.seq + 1 }}>
+                <Link from={Route.fullPath} to="." search={withLang({ seq: page.seq + 1 })}>
                   Next page
                   <ChevronRight />
                 </Link>
@@ -210,6 +245,67 @@ function BookPage() {
           range above, or note that other printings number their pages differently.
         </p>
       )}
+    </div>
+  );
+}
+
+function TranslatedPage({
+  passageId,
+  language,
+  original,
+}: {
+  passageId: number;
+  language: TranslationLanguage;
+  original: string;
+}) {
+  const info = READING_LANGUAGES.find((l) => l.code === language);
+  const q = useQuery({
+    queryKey: ["page-translation", passageId, language],
+    queryFn: () => getPageTranslation({ data: { passageId, language } }),
+    staleTime: Infinity,
+    retry: false,
+  });
+  const result = q.data;
+  const failed = q.isError || (result && !result.ok);
+
+  return (
+    <div className="mt-4">
+      <p className="rounded-md border border-gold bg-gold-soft/50 px-3 py-2 text-sm">
+        {info?.name} translation made by AI from the Arabic below. It is not Ibn Taymiyyah's own
+        wording and may contain mistakes: quote and cite from the Arabic text.
+      </p>
+      {q.isPending ? (
+        <p role="status" className="mt-3 rounded-xl border border-border bg-card p-5 text-muted-foreground sm:p-8">
+          Translating this page into {info?.name}… This takes a little while the first time, then it
+          is saved for every reader.
+        </p>
+      ) : failed ? (
+        <div role="alert" className="mt-3 rounded-xl border border-border bg-card p-5 sm:p-8">
+          <p>{result && !result.ok ? result.error : "This page could not be translated. Please try again."}</p>
+          <Button type="button" variant="outline" className="mt-3" onClick={() => void q.refetch()}>
+            Try again
+          </Button>
+        </div>
+      ) : result?.ok ? (
+        <>
+          <div className="mt-3 flex justify-end">
+            <CopyButton text={result.content} label="Copy translation" />
+          </div>
+          <div
+            dir={info?.dir}
+            lang={language}
+            className={`mt-2 whitespace-pre-line rounded-xl border border-border bg-card p-5 shadow-soft sm:p-8 ${
+              language === "ur" ? "urdu-text" : language === "hi" ? "hindi-text" : "text-lg leading-8"
+            }`}
+          >
+            {result.content}
+          </div>
+        </>
+      ) : null}
+      <details className="mt-4 rounded-xl border border-border bg-card">
+        <summary className="cursor-pointer px-5 py-3 font-semibold">Original Arabic text</summary>
+        <div className="arabic-text whitespace-pre-line border-t border-border p-5 sm:p-8">{original}</div>
+      </details>
     </div>
   );
 }

@@ -161,6 +161,36 @@ export type Database = {
           },
         ]
       }
+      passage_translations: {
+        Row: {
+          content: string
+          created_at: string
+          language: string
+          passage_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          language: string
+          passage_id: number
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          language?: string
+          passage_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "passage_translations_passage_id_fkey"
+            columns: ["passage_id"]
+            isOneToOne: false
+            referencedRelation: "passages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       passages: {
         Row: {
           book_id: string
