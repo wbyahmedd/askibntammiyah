@@ -15,6 +15,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/components/auth-provider";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
+import { getSiteSettings } from "@/lib/site-settings.functions";
+import { assetUrl } from "@/lib/site-settings";
 
 function NotFoundComponent() {
   return (
@@ -77,7 +79,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  // Logo and background pictures chosen by the admin; reloaded after the admin saves.
+  loader: () => getSiteSettings(),
+  staleTime: 60_000,
+  head: ({ loaderData }) => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
@@ -104,7 +109,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      loaderData?.logo
+        ? { rel: "icon", href: assetUrl(loaderData.logo) }
+        : { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -135,13 +142,21 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const settings = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AuthProvider>
-        <div className="flex min-h-screen flex-col">
-          <SiteHeader />
+        <div
+          className="flex min-h-screen flex-col bg-cover bg-fixed bg-center"
+          style={
+            settings.pageBackground
+              ? { backgroundImage: `url("${assetUrl(settings.pageBackground)}")` }
+              : undefined
+          }
+        >
+          <SiteHeader logo={settings.logo} />
           <main className="flex-1">
             <Outlet />
           </main>

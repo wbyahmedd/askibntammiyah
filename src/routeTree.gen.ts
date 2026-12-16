@@ -10,20 +10,29 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AskRouteImport } from './routes/ask'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as TopicsRouteImport } from './routes/topics'
 import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as LibraryIndexRouteImport } from './routes/library.index'
 import { Route as LibraryBookIdRouteImport } from './routes/library.$bookId'
+import { Route as ApiSiteAssetSplatRouteImport } from './routes/api/site-asset/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AskRoute = AskRouteImport.update({
@@ -41,9 +50,19 @@ const CompareRoute = CompareRouteImport.update({
   path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -61,6 +80,11 @@ const VerifyRoute = VerifyRouteImport.update({
   path: '/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiAskRoute = ApiAskRouteImport.update({
   id: '/api/ask',
   path: '/api/ask',
@@ -76,46 +100,64 @@ const LibraryBookIdRoute = LibraryBookIdRouteImport.update({
   path: '/library/$bookId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSiteAssetSplatRoute = ApiSiteAssetSplatRouteImport.update({
+  id: '/api/site-asset/$',
+  path: '/api/site-asset/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/history': typeof HistoryRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/topics': typeof TopicsRoute
   '/verify': typeof VerifyRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/api/ask': typeof ApiAskRoute
   '/library/$bookId': typeof LibraryBookIdRoute
   '/library/': typeof LibraryIndexRoute
+  '/api/site-asset/$': typeof ApiSiteAssetSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/history': typeof HistoryRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/topics': typeof TopicsRoute
   '/verify': typeof VerifyRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/api/ask': typeof ApiAskRoute
   '/library/$bookId': typeof LibraryBookIdRoute
   '/library': typeof LibraryIndexRoute
+  '/api/site-asset/$': typeof ApiSiteAssetSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/ask': typeof AskRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/history': typeof HistoryRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/topics': typeof TopicsRoute
   '/verify': typeof VerifyRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/api/ask': typeof ApiAskRoute
   '/library/$bookId': typeof LibraryBookIdRoute
   '/library/': typeof LibraryIndexRoute
+  '/api/site-asset/$': typeof ApiSiteAssetSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -124,53 +166,70 @@ export interface FileRouteTypes {
     | '/ask'
     | '/auth'
     | '/compare'
+    | '/forgot-password'
     | '/history'
+    | '/reset-password'
     | '/search'
     | '/topics'
     | '/verify'
+    | '/admin'
     | '/api/ask'
     | '/library/$bookId'
     | '/library/'
+    | '/api/site-asset/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/ask'
     | '/auth'
     | '/compare'
+    | '/forgot-password'
     | '/history'
+    | '/reset-password'
     | '/search'
     | '/topics'
     | '/verify'
+    | '/admin'
     | '/api/ask'
     | '/library/$bookId'
     | '/library'
+    | '/api/site-asset/$'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/ask'
     | '/auth'
     | '/compare'
+    | '/forgot-password'
     | '/history'
+    | '/reset-password'
     | '/search'
     | '/topics'
     | '/verify'
+    | '/_authenticated/admin'
     | '/api/ask'
     | '/library/$bookId'
     | '/library/'
+    | '/api/site-asset/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AskRoute: typeof AskRoute
   AuthRoute: typeof AuthRoute
   CompareRoute: typeof CompareRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   HistoryRoute: typeof HistoryRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   TopicsRoute: typeof TopicsRoute
   VerifyRoute: typeof VerifyRoute
   ApiAskRoute: typeof ApiAskRoute
   LibraryBookIdRoute: typeof LibraryBookIdRoute
   LibraryIndexRoute: typeof LibraryIndexRoute
+  ApiSiteAssetSplatRoute: typeof ApiSiteAssetSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -180,6 +239,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ask': {
@@ -203,11 +269,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/history': {
       id: '/history'
       path: '/history'
       fullPath: '/history'
       preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -231,6 +311,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/ask': {
       id: '/api/ask'
       path: '/api/ask'
@@ -252,21 +339,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryBookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/site-asset/$': {
+      id: '/api/site-asset/$'
+      path: '/api/site-asset/$'
+      fullPath: '/api/site-asset/$'
+      preLoaderRoute: typeof ApiSiteAssetSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AskRoute: AskRoute,
   AuthRoute: AuthRoute,
   CompareRoute: CompareRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   HistoryRoute: HistoryRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   TopicsRoute: TopicsRoute,
   VerifyRoute: VerifyRoute,
   ApiAskRoute: ApiAskRoute,
   LibraryBookIdRoute: LibraryBookIdRoute,
   LibraryIndexRoute: LibraryIndexRoute,
+  ApiSiteAssetSplatRoute: ApiSiteAssetSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

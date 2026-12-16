@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,4 +32,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth(): AuthState {
   return useContext(AuthContext);
+}
+
+/** Whether the signed-in visitor is an admin. Pages use it only to show admin controls; the database enforces it. */
+export function useIsAdmin(): { isAdmin: boolean; checking: boolean } {
+  const { user, ready } = useAuth();
+  const q = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      if (!user) return false;
+      const { data, error } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
+      if (error) throw new Error(error.message);
+      return data === true;
+    },
+  });
+  return { isAdmin: q.data === true, checking: !ready || (!!user && q.isPending) };
 }

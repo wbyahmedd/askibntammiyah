@@ -6,3 +6,4 @@
 - [ ] Meaning-based (embedding) search across all pages — waits on the user's go-ahead (cost and storage)
 - [ ] Scanned page images — no source available yet
 - [ ] Urdu interface labels (answers already available in Urdu)
+- [x] Admin panel for logo and background pictures; email sign-in; saved answers for repeated questions

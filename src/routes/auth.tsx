@@ -1,10 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable/index";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -36,6 +37,46 @@ function AuthPage() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function withEmail(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    setPending(true);
+    if (mode === "in") {
+      const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (err) {
+        setError(
+          err.message.toLowerCase().includes("confirm")
+            ? "Please confirm your email first: open the link we sent you."
+            : "The email or password is not correct.",
+        );
+        setPending(false);
+        return;
+      }
+      void navigate({ to: "/", replace: true });
+      return;
+    }
+    const { data, error: err } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { emailRedirectTo: window.location.origin },
+    });
+    setPending(false);
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    if (!data.session) {
+      setNotice("Check your email and open the confirmation link, then sign in here.");
+      setMode("in");
+      setPassword("");
+    }
+  }
 
   useEffect(() => {
     if (user) void navigate({ to: "/", replace: true });
@@ -64,7 +105,60 @@ function AuthPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           Signing in is optional. It saves your conversations and research history.
         </p>
-        <div className="mt-6 space-y-3">
+        <form onSubmit={withEmail} className="mt-6 space-y-3 text-start">
+          <label className="block text-sm font-medium">
+            Email
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2.5 text-base"
+            />
+          </label>
+          <label className="block text-sm font-medium">
+            Password
+            <input
+              type="password"
+              required
+              minLength={8}
+              autoComplete={mode === "in" ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2.5 text-base"
+            />
+          </label>
+          <Button type="submit" disabled={pending} className="h-11 w-full">
+            {mode === "in" ? "Sign in with email" : "Create account"}
+          </Button>
+          <div className="flex flex-wrap justify-between gap-2 text-sm">
+            <button
+              type="button"
+              className="text-primary underline underline-offset-4"
+              onClick={() => {
+                setMode(mode === "in" ? "up" : "in");
+                setError(null);
+              }}
+            >
+              {mode === "in" ? "Create an account" : "I already have an account"}
+            </button>
+            <Link to="/forgot-password" className="text-primary underline underline-offset-4">
+              Forgot password?
+            </Link>
+          </div>
+        </form>
+        {notice && (
+          <p role="status" className="mt-4 rounded-md border border-gold bg-gold-soft/50 p-3 text-sm">
+            {notice}
+          </p>
+        )}
+        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          or
+          <span className="h-px flex-1 bg-border" />
+        </div>
+        <div className="space-y-3">
           <Button
             type="button"
             disabled={pending}

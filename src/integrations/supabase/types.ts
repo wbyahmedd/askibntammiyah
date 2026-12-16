@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      answer_cache: {
+        Row: {
+          answer: NonNullable<Json>
+          created_at: string
+          hits: number
+          key: string
+          language: string
+          question: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: NonNullable<Json>
+          created_at?: string
+          hits?: number
+          key: string
+          language: string
+          question: string
+        }
+        Update: {
+          answer?: NonNullable<Json>
+          created_at?: string
+          hits?: number
+          key?: string
+          language?: string
+          question?: string
+        }
+        Relationships: []
+      }
       books: {
         Row: {
           created_at: string

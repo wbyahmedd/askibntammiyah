@@ -37,3 +37,6 @@ use the editor.
 - The assistant runs through `src/routes/api/ask.ts` (NDJSON progress stream) and `src/lib/research.server.ts` (plan queries, retrieve, answer, verify). Why: answers take long enough to need visible progress.
 - Pages read first-screen data with `Route.useLoaderData()` (loader calls `ensureQueryData`). Why: the query cache is not sent to the browser, so `useSuspenseQuery` refetched and blanked the page after load.
 - Book texts come from the OpenITI corpus (Shamela editions); `books` and `passages` are read-only to visitors and loaded by import, not by the app.
+- Admin rights live in `public.user_roles` and are checked with `has_role()` in RLS; the owner's email gets the role from the `grant_owner_admin` trigger once confirmed. Why: client-side admin checks only decide what to show.
+- Uploaded logo and backgrounds sit in the private `site-assets` bucket and are served by `src/routes/api/site-asset/$.ts`; `site_settings` holds their paths and the root route loader reads them. Why: the workspace blocks public buckets.
+- A first question with no earlier turns is answered from `answer_cache` when present (`src/lib/answer-cache.server.ts`); only answers with a checked quotation are stored. Why: repeated questions should not spend AI credits.

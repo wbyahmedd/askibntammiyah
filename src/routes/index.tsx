@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
@@ -15,7 +15,10 @@ import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { listBooks } from "@/lib/library.functions";
+import { assetUrl } from "@/lib/site-settings";
 import { SUGGESTED_QUESTIONS, TOPICS } from "@/lib/topics";
+
+const rootApi = getRouteApi("__root__");
 
 const booksQuery = queryOptions({ queryKey: ["books"], queryFn: () => listBooks() });
 
@@ -55,6 +58,7 @@ const SECTIONS = [
 
 function Index() {
   const books = Route.useLoaderData();
+  const settings = rootApi.useLoaderData();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -76,8 +80,18 @@ function Index() {
 
   return (
     <div>
-      <section className="bg-pattern border-b border-border bg-ink-deep text-primary-foreground">
-        <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:py-24">
+      <section
+        className={`relative border-b border-border bg-ink-deep bg-cover bg-center text-primary-foreground ${
+          settings.heroBackground ? "" : "bg-pattern"
+        }`}
+        style={
+          settings.heroBackground
+            ? { backgroundImage: `url("${assetUrl(settings.heroBackground)}")` }
+            : undefined
+        }
+      >
+        {settings.heroBackground && <div className="absolute inset-0 bg-ink-deep/70" aria-hidden="true" />}
+        <div className="relative mx-auto max-w-4xl px-4 py-16 text-center sm:py-24">
           <p dir="rtl" lang="ar" className="text-3xl text-gold [font-family:var(--font-arabic)] sm:text-4xl">
             شيخ الإسلام ابن تيمية
           </p>

@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Menu } from "lucide-react";
 import { useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth, useIsAdmin } from "@/components/auth-provider";
+import { assetUrl } from "@/lib/site-settings";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,8 +19,9 @@ const NAV = [
   { to: "/history", label: "History" },
 ] as const;
 
-export function SiteHeader() {
+export function SiteHeader({ logo }: { logo: string | null }) {
   const { user, ready } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -48,7 +50,11 @@ export function SiteHeader() {
     <header className="no-print sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
         <Link to="/" className="flex min-w-0 items-center gap-2 text-primary">
-          <BrandMark className="size-7 shrink-0 text-gold" />
+          {logo ? (
+            <img src={assetUrl(logo)} alt="" width={32} height={32} className="size-8 shrink-0 rounded object-contain" />
+          ) : (
+            <BrandMark className="size-7 shrink-0 text-gold" />
+          )}
           <span className="truncate font-display text-xl font-semibold tracking-wide">
             IBN TAYMIYYAH
           </span>
@@ -66,7 +72,12 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <div className="hidden lg:block">{account}</div>
+          {isAdmin && (
+            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+              <Link to="/admin">Admin</Link>
+            </Button>
+          )}
+          {account}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
@@ -88,7 +99,15 @@ export function SiteHeader() {
                   </Link>
                 ))}
               </nav>
-              <div className="mt-6 px-3">{account}</div>
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  onClick={() => setOpen(false)}
+                  className="mt-1 block rounded-md px-3 py-2.5 text-base font-medium hover:bg-accent"
+                >
+                  Admin panel
+                </Link>
+              )}
             </SheetContent>
           </Sheet>
         </div>
