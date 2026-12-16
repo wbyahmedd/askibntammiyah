@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -21,17 +21,11 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPage() {
-  const { user, ready } = useAuth();
+  const { user, ready, recovery } = useAuth();
   const navigate = useNavigate();
-  const [recovery, setRecovery] = useState(false);
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // The emailed link carries type=recovery; remember it before the address is cleaned up.
-  useEffect(() => {
-    if (window.location.hash.includes("type=recovery")) setRecovery(true);
-  }, []);
 
   const allowed = recovery && !!user;
 

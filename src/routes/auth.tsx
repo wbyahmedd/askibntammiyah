@@ -53,7 +53,7 @@ function AuthPage() {
         setError(
           err.message.toLowerCase().includes("confirm")
             ? "Please confirm your email first: open the link we sent you."
-            : "The email or password is not correct.",
+            : "The email or password is not correct. If you joined with Google, use Continue with Google, or choose Forgot password to set a password for this email.",
         );
         setPending(false);
         return;
@@ -71,11 +71,24 @@ function AuthPage() {
       setError(err.message);
       return;
     }
-    if (!data.session) {
-      setNotice("Check your email and open the confirmation link, then sign in here.");
+    // An address that already has an account comes back with no sign-in methods and no email is sent.
+    if (data.user && (data.user.identities ?? []).length === 0) {
+      setError(
+        "An account with this email already exists. Sign in instead, use Continue with Google, or choose Forgot password to set a password.",
+      );
       setMode("in");
       setPassword("");
+      return;
     }
+    if (!data.session) {
+      setNotice(
+        `We sent a confirmation link to ${email.trim()}. Open it, then sign in here. Check the spam folder if it is not in your inbox.`,
+      );
+      setMode("in");
+      setPassword("");
+      return;
+    }
+    void navigate({ to: "/", replace: true });
   }
 
   useEffect(() => {
@@ -101,7 +114,7 @@ function AuthPage() {
     <div className="mx-auto max-w-md px-4 py-16">
       <div className="rounded-xl border border-border bg-card p-8 text-center shadow-soft">
         <BrandMark className="mx-auto size-12 text-gold" />
-        <h1 className="mt-4 text-4xl font-semibold">Sign in</h1>
+        <h1 className="mt-4 text-4xl font-semibold">{mode === "in" ? "Sign in" : "Create account"}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Signing in is optional. It saves your conversations and research history.
         </p>
@@ -139,6 +152,7 @@ function AuthPage() {
               onClick={() => {
                 setMode(mode === "in" ? "up" : "in");
                 setError(null);
+                setNotice(null);
               }}
             >
               {mode === "in" ? "Create an account" : "I already have an account"}

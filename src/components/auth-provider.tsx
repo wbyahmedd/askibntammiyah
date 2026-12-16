@@ -4,22 +4,34 @@ import { useRouter } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-type AuthState = { user: User | null; ready: boolean };
-const AuthContext = createContext<AuthState>({ user: null, ready: false });
+type AuthState = { user: User | null; ready: boolean; recovery: boolean };
+const AuthContext = createContext<AuthState>({ user: null, ready: false, recovery: false });
+
+// Read when the page first loads, before the sign-in library clears the address of the password email's link.
+const openedFromRecoveryLink =
+  typeof window !== "undefined" && window.location.hash.includes("type=recovery");
 
 // The single auth listener for the app: keeps the user and refreshes data on sign-in or sign-out.
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({ user: null, ready: false });
+  const [state, setState] = useState<AuthState>({ user: null, ready: false, recovery: false });
   const router = useRouter();
   const queryClient = useQueryClient();
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
-      setState({ user: data.session?.user ?? null, ready: true });
+      setState((s) => ({
+        user: data.session?.user ?? null,
+        ready: true,
+        recovery: s.recovery || openedFromRecoveryLink,
+      }));
     });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "TOKEN_REFRESHED") return;
-      setState({ user: session?.user ?? null, ready: true });
+      setState((s) => ({
+        user: session?.user ?? null,
+        ready: true,
+        recovery: s.recovery || openedFromRecoveryLink || event === "PASSWORD_RECOVERY",
+      }));
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       void router.invalidate();
       if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
