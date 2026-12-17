@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -143,6 +144,10 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const settings = Route.useLoaderData();
+  const pathname = useLocation({ select: (l) => l.pathname });
+  // Over an uploaded page picture, every page except the homepage (which has its own panels)
+  // sits on a light panel so its text stays readable.
+  const onPanel = !!settings.pageBackground && pathname !== "/";
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -158,7 +163,15 @@ function RootComponent() {
         >
           <SiteHeader logo={settings.logo} />
           <main className="flex-1">
-            <Outlet />
+            {onPanel ? (
+              <div className="px-2 py-4 sm:px-4 sm:py-6">
+                <div className="mx-auto max-w-6xl rounded-xl bg-background/90 shadow-soft">
+                  <Outlet />
+                </div>
+              </div>
+            ) : (
+              <Outlet />
+            )}
           </main>
           <SiteFooter />
         </div>
