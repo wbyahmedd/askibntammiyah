@@ -81,7 +81,7 @@ function Index() {
   return (
     <div>
       <section
-        className={`relative border-b border-border bg-ink-deep bg-cover bg-center text-primary-foreground ${
+        className={`relative border-b border-border bg-ink-deep bg-cover bg-center text-white ${
           settings.heroBackground ? "" : "bg-pattern"
         }`}
         style={
@@ -92,12 +92,12 @@ function Index() {
       >
         {settings.heroBackground && <div className="absolute inset-0 bg-ink-deep/70" aria-hidden="true" />}
         <div className="relative mx-auto max-w-4xl px-4 py-16 text-center sm:py-24">
-          <p dir="rtl" lang="ar" className="text-3xl text-gold [font-family:var(--font-arabic)] sm:text-4xl">
+          <p dir="rtl" lang="ar" className="text-3xl text-white [font-family:var(--font-arabic)] sm:text-4xl">
             شيخ الإسلام ابن تيمية
           </p>
           <h1 className="mt-3 text-5xl font-semibold tracking-[0.08em] sm:text-7xl">IBN TAYMIYYAH</h1>
           <div className="gold-rule mx-auto mt-6 w-56" />
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-primary-foreground/85 sm:text-xl">
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-white sm:text-xl">
             Explore Islamic Knowledge Through the Writings of Ibn Taymiyyah.
           </p>
           <form
@@ -124,12 +124,13 @@ function Index() {
               Research
             </Button>
           </form>
-          <p className="mt-4 text-sm text-primary-foreground/70">
+          <p className="mt-4 text-sm text-white">
             {books.length} books · {pages.toLocaleString("en")} printed pages searched before every answer
           </p>
         </div>
       </section>
 
+      <div className={`home-dark ${settings.pageBackground ? "bg-ink-deep/80" : "bg-ink-deep"}`}>
       <div className="mx-auto max-w-6xl space-y-14 px-4 py-12">
         <section aria-labelledby="suggested">
           <h2 id="suggested" className="text-3xl font-semibold">
@@ -223,6 +224,7 @@ function Index() {
             <li>Book, volume and page come from the library record, never from the assistant.</li>
           </ol>
         </section>
+      </div>
       </div>
     </div>
   );

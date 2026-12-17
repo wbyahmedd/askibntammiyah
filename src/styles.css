@@ -191,6 +191,20 @@
   background-size: 72px 72px;
 }
 
+/* Homepage below the banner: white text on the deep ink colour. */
+@utility home-dark {
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.27 0.045 170);
+  --card-foreground: oklch(1 0 0);
+  --muted-foreground: oklch(0.94 0.01 88);
+  --primary: oklch(1 0 0);
+  --accent: oklch(0.33 0.05 170);
+  --accent-foreground: oklch(1 0 0);
+  --parchment: oklch(0.27 0.045 170);
+  --border: oklch(1 0 0 / 22%);
+  color: var(--foreground);
+}
+
 @utility arabic-text {
   font-family: var(--font-arabic);
   font-size: 1.3em;
