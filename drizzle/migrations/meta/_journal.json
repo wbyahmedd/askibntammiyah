@@ -57,6 +57,13 @@
       "when": 1797451451108,
       "tag": "0007_passage_translations",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797476414525,
+      "tag": "0008_tighten_site_settings_and_site_pictures_read",
+      "breakpoints": true
     }
   ]
 }

@@ -9,7 +9,11 @@ export const Route = createFileRoute("/api/site-asset/$")({
       GET: async ({ params }) => {
         const path = params._splat ?? "";
         if (!ASSET_PATH.test(path)) return new Response("Not found", { status: 404 });
-        const { data, error } = await publicDb().storage.from("site-assets").download(path);
+        // Only pictures the site is using right now are served; the files themselves are closed to direct access.
+        const used = await publicDb().from("site_settings").select("key").eq("value", path).limit(1);
+        if (used.error || !used.data?.length) return new Response("Not found", { status: 404 });
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data, error } = await supabaseAdmin.storage.from("site-assets").download(path);
         if (error || !data) return new Response("Not found", { status: 404 });
         return new Response(data, {
           headers: {
