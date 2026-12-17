@@ -41,6 +41,49 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  // Shown when an account is waiting for its confirmation link, so the email can be sent again.
+  const [canResend, setCanResend] = useState(false);
+
+  // A confirmation link that has expired or was already used comes back here with an error.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.includes("error")) return;
+    setError(
+      hash.includes("otp_expired")
+        ? "That confirmation link has expired or was already used. Enter your email below and send a new one."
+        : "The confirmation link did not work. Enter your email below and send a new one.",
+    );
+    setCanResend(true);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
+
+  async function resend() {
+    const address = email.trim();
+    if (!address) {
+      setError("Enter your email address first.");
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    setPending(true);
+    const { error: err } = await supabase.auth.resend({
+      type: "signup",
+      email: address,
+      options: { emailRedirectTo: `${window.location.origin}/auth` },
+    });
+    setPending(false);
+    if (err) {
+      setError(
+        err.status === 429
+          ? "Please wait a minute before asking for another email."
+          : "The email could not be sent. Please try again.",
+      );
+      return;
+    }
+    setNotice(
+      `If ${address} is waiting to be confirmed, a new link is on its way. Check the spam folder too.`,
+    );
+  }
 
   async function withEmail(e: React.FormEvent) {
     e.preventDefault();
@@ -50,8 +93,10 @@ function AuthPage() {
     if (mode === "in") {
       const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (err) {
+        const unconfirmed = err.message.toLowerCase().includes("confirm");
+        setCanResend(unconfirmed);
         setError(
-          err.message.toLowerCase().includes("confirm")
+          unconfirmed
             ? "Please confirm your email first: open the link we sent you."
             : "The email or password is not correct. If you joined with Google, use Continue with Google, or choose Forgot password to set a password for this email.",
         );
@@ -64,7 +109,7 @@ function AuthPage() {
     const { data, error: err } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: `${window.location.origin}/auth` },
     });
     setPending(false);
     if (err) {
@@ -82,8 +127,9 @@ function AuthPage() {
     }
     if (!data.session) {
       setNotice(
-        `We sent a confirmation link to ${email.trim()}. Open it, then sign in here. Check the spam folder if it is not in your inbox.`,
+        `We sent a confirmation link to ${email.trim()}. Open it to finish creating your account. Check the spam folder if it is not in your inbox.`,
       );
+      setCanResend(true);
       setMode("in");
       setPassword("");
       return;
@@ -166,6 +212,17 @@ function AuthPage() {
           <p role="status" className="mt-4 rounded-md border border-gold bg-gold-soft/50 p-3 text-sm">
             {notice}
           </p>
+        )}
+        {canResend && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={() => void resend()}
+            className="mt-3 h-11 w-full"
+          >
+            Send the confirmation email again
+          </Button>
         )}
         <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
           <span className="h-px flex-1 bg-border" />
