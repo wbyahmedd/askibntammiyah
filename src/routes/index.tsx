@@ -63,6 +63,8 @@ function Index() {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const pages = books.reduce((n, b) => n + b.pageCount, 0);
+  // Over an uploaded page picture, sections sit on a light panel so their text stays readable.
+  const panel = settings.pageBackground ? "rounded-xl bg-background/90 p-4 shadow-soft sm:p-6" : "";
 
   const recent = useQuery({
     queryKey: ["recent-conversations", user?.id],
@@ -131,7 +133,7 @@ function Index() {
       </section>
 
       <div className="mx-auto max-w-6xl space-y-14 px-4 py-12">
-        <section aria-labelledby="suggested">
+        <section aria-labelledby="suggested" className={panel}>
           <h2 id="suggested" className="text-3xl font-semibold">
             Suggested questions
           </h2>
@@ -150,7 +152,7 @@ function Index() {
           </div>
         </section>
 
-        <section aria-labelledby="recent">
+        <section aria-labelledby="recent" className={panel}>
           <h2 id="recent" className="text-3xl font-semibold">
             Recently researched topics
           </h2>
@@ -192,7 +194,7 @@ function Index() {
           )}
         </section>
 
-        <section aria-labelledby="sections">
+        <section aria-labelledby="sections" className={panel}>
           <h2 id="sections" className="text-3xl font-semibold">
             Research tools
           </h2>
