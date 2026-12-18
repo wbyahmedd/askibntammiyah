@@ -7,6 +7,7 @@ import {
   Library,
   MessageSquareQuote,
   Quote,
+  ScrollText,
   Search,
   ShieldCheck,
 } from "lucide-react";
@@ -33,10 +34,11 @@ export const Route = createFileRoute("/")({
         content:
           "Ask a question and receive an answer grounded in Ibn Taymiyyah's own books, with the exact Arabic text, translation, volume and page.",
       },
-      { property: "og:title", content: "Ibn Taymiyyah | ابن تيمية" },
+      { property: "og:title", content: "Ibn Taymiyyah — Research His Writings With Exact Sources" },
       {
         property: "og:description",
-        content: "Explore Islamic knowledge through the writings of Ibn Taymiyyah.",
+        content:
+          "Ask a question and get an answer from Ibn Taymiyyah's own books, with the exact Arabic text, book, volume and page.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -51,6 +53,7 @@ const SECTIONS = [
   { to: "/ask", icon: MessageSquareQuote, title: "Ask Ibn Taymiyyah AI", text: "Ask a question and receive a source-based answer with exact quotations." },
   { to: "/library", icon: Library, title: "Digital Library", text: "Browse every available book, volume by volume and page by page." },
   { to: "/search", icon: Quote, title: "Search Quotations", text: "Find exact Arabic statements and partial phrases across all books." },
+  { to: "/quotes", icon: ScrollText, title: "Verified Quotes", text: "Well-known statements, each shown in the wording of its page with book, volume and page." },
   { to: "/topics", icon: BookOpen, title: "Topic Explorer", text: "Aqeedah, Tawheed, Fiqh, Hadith, Tafsir, Bid'ah, Sufism, Philosophy." },
   { to: "/verify", icon: ShieldCheck, title: "Reference Verification", text: "Paste a quotation or reference and check whether it is in his books." },
   { to: "/compare", icon: GitCompare, title: "Compare Texts", text: "Place passages from different books side by side." },
@@ -98,7 +101,12 @@ function Index() {
           <p dir="rtl" lang="ar" className="text-3xl text-gold [font-family:var(--font-arabic)] sm:text-4xl">
             شيخ الإسلام ابن تيمية
           </p>
-          <h1 className="mt-3 text-5xl font-semibold tracking-[0.08em] sm:text-7xl">IBN TAYMIYYAH</h1>
+          <h1 className="mt-3">
+            <span className="block text-5xl font-semibold tracking-[0.08em] sm:text-7xl">IBN TAYMIYYAH</span>
+            <span className="mt-3 block text-xl font-medium text-primary-foreground/90 sm:text-2xl">
+              Research His Writings With Exact Sources
+            </span>
+          </h1>
           <div className="gold-rule mx-auto mt-6 w-56" />
           <p className="mx-auto mt-6 max-w-2xl text-lg text-primary-foreground/85 sm:text-xl">
             Explore Islamic Knowledge Through the Writings of Ibn Taymiyyah.

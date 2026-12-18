@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
   fetchBooks,
+  fetchFeaturedQuotes,
   fetchPage,
   fetchVolumes,
   publicDb,
@@ -12,6 +13,10 @@ import { translatePassage } from "./translation.server";
 
 export const listBooks = createServerFn({ method: "GET" }).handler(async () => {
   return fetchBooks(publicDb());
+});
+
+export const listFeaturedQuotes = createServerFn({ method: "GET" }).handler(async () => {
+  return fetchFeaturedQuotes(publicDb());
 });
 
 export const getBookPage = createServerFn({ method: "GET" })

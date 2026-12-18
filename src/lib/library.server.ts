@@ -8,6 +8,7 @@ import {
   allTokens,
   type SearchMode,
 } from "./arabic";
+import { FEATURED_QUOTES } from "./quotes";
 import type { BookInfo, Passage, PassageRef } from "./research-types";
 
 type Db = SupabaseClient<Database>;
@@ -237,4 +238,50 @@ export async function verifyQuotation(
   if (scored.length === 0) return { status: "not_found", matches: [] };
   const matches = scored.map((x) => build(x.r, x.cov >= 0.85 ? "close" : "partial", x.cov));
   return { status: matches[0]?.status ?? "not_found", matches };
+}
+
+export type FeaturedQuote = {
+  ref: PassageRef;
+  /** The page's own wording, cut from the stored text. */
+  arabic: string;
+  translation: string;
+  topic: string;
+  note: string | null;
+};
+
+/** Curated quotations for /quotes; each is shown only when its wording is on the stored page. */
+export async function fetchFeaturedQuotes(db: Db): Promise<FeaturedQuote[]> {
+  const [books, pages] = await Promise.all([
+    fetchBooks(db),
+    Promise.all(
+      FEATURED_QUOTES.map(async (spec) => {
+        const { data, error } = await db
+          .from("passages")
+          .select("id, book_id, volume, page, seq, section, content")
+          .eq("book_id", spec.bookId)
+          .eq("volume", spec.volume)
+          .eq("page", spec.page)
+          .order("seq")
+          .limit(1);
+        if (error) throw new Error(error.message);
+        return data?.[0] ?? null;
+      }),
+    ),
+  ]);
+  const map = new Map(books.map((b) => [b.id, b]));
+  const out: FeaturedQuote[] = [];
+  FEATURED_QUOTES.forEach((spec, i) => {
+    const row = pages[i];
+    if (!row) return;
+    const span = findSpan(row.content, spec.phrase);
+    if (!span) return;
+    out.push({
+      ref: toRef(attachBook(row, map)),
+      arabic: span.text,
+      translation: spec.translation,
+      topic: spec.topic,
+      note: spec.note ?? null,
+    });
+  });
+  return out;
 }
