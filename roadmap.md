@@ -7,4 +7,4 @@
 - [ ] Scanned page images — no source available yet
 - [ ] Urdu interface labels (answers already available in Urdu)
 - [x] Admin panel for logo and background pictures; email sign-in; saved answers for repeated questions
-- [ ] Google Search Console: sitemap and verification tag added; verification and sitemap submission wait on publishing
+- [x] Google Search Console: site verified and sitemap submitted
