@@ -11,6 +11,7 @@ import { formatReference, type BookInfo, type Passage } from "@/lib/research-typ
 const booksQuery = queryOptions({ queryKey: ["books"], queryFn: () => listBooks() });
 
 export const Route = createFileRoute("/compare")({
+  staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(booksQuery),
   head: () => ({
     meta: [

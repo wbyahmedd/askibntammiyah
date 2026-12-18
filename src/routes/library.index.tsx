@@ -5,6 +5,7 @@ import { listBooks } from "@/lib/library.functions";
 const booksQuery = queryOptions({ queryKey: ["books"], queryFn: () => listBooks() });
 
 export const Route = createFileRoute("/library/")({
+  staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(booksQuery),
   head: () => ({
     meta: [

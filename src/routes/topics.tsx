@@ -3,6 +3,7 @@ import { MessageSquareQuote, Search } from "lucide-react";
 import { TOPICS } from "@/lib/topics";
 
 export const Route = createFileRoute("/topics")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Topic Explorer — Ibn Taymiyyah on Aqeedah, Tawheed, Fiqh and More" },

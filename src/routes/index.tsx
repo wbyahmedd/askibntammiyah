@@ -23,6 +23,7 @@ const rootApi = getRouteApi("__root__");
 const booksQuery = queryOptions({ queryKey: ["books"], queryFn: () => listBooks() });
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(booksQuery),
   head: () => ({
     meta: [

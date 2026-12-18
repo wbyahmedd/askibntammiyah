@@ -11,6 +11,7 @@ import type { AnswerLanguage, AskEvent, ResearchAnswer } from "@/lib/research-ty
 import { SUGGESTED_QUESTIONS } from "@/lib/topics";
 
 export const Route = createFileRoute("/ask")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { q?: string; c?: string } => {
     const out: { q?: string; c?: string } = {};
     const q = s["q"];

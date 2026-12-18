@@ -80,6 +80,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   // Logo and background pictures chosen by the admin; reloaded after the admin saves.
   loader: () => getSiteSettings(),
   staleTime: 60_000,
@@ -104,6 +105,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      // Google Search Console ownership check for the published site.
+      {
+        name: "google-site-verification",
+        content: "RkNufcIHdJaKjb5pEouP9QU2J3f8vHpn1FE2jRzMhlI",
+      },
     ],
     links: [
       {

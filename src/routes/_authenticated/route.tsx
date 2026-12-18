@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 // Signed-in pages only. Runs in the browser because the session lives there.
 export const Route = createFileRoute("/_authenticated")({
+  staticData: { sitemap: "exclude-subtree" },
   ssr: false,
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();

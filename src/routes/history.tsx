@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/history")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Research History — Ibn Taymiyyah" },

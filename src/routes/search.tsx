@@ -30,6 +30,7 @@ const resultsQuery = (s: S) =>
   });
 
 export const Route = createFileRoute("/search")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): S => {
     const out: S = {};
     const q = s["q"];

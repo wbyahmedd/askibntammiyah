@@ -35,6 +35,7 @@ function num(v: unknown): number | undefined {
 }
 
 export const Route = createFileRoute("/library/$bookId")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): PageSearch => {
     const out: PageSearch = {};
     const seq = num(s["seq"]);

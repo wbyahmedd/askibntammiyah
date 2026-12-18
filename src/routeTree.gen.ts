@@ -18,6 +18,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TopicsRouteImport } from './routes/topics'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -70,6 +71,11 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TopicsRoute = TopicsRouteImport.update({
   id: '/topics',
   path: '/topics',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/history': typeof HistoryRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/topics': typeof TopicsRoute
   '/verify': typeof VerifyRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/history': typeof HistoryRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/topics': typeof TopicsRoute
   '/verify': typeof VerifyRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/history': typeof HistoryRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/topics': typeof TopicsRoute
   '/verify': typeof VerifyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/topics'
     | '/verify'
     | '/admin'
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/topics'
     | '/verify'
     | '/admin'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/topics'
     | '/verify'
     | '/_authenticated/admin'
@@ -224,6 +236,7 @@ export interface RootRouteChildren {
   HistoryRoute: typeof HistoryRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TopicsRoute: typeof TopicsRoute
   VerifyRoute: typeof VerifyRoute
   ApiAskRoute: typeof ApiAskRoute
@@ -295,6 +308,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/topics': {
@@ -370,6 +390,7 @@ const rootRouteChildren: RootRouteChildren = {
   HistoryRoute: HistoryRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TopicsRoute: TopicsRoute,
   VerifyRoute: VerifyRoute,
   ApiAskRoute: ApiAskRoute,

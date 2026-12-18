@@ -4,6 +4,7 @@ import { ASSET_PATH } from "@/lib/site-settings";
 
 // Serves the admin's uploaded logo and background pictures. File names are unique per upload, so they cache well.
 export const Route = createFileRoute("/api/site-asset/$")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async ({ params }) => {

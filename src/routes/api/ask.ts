@@ -14,6 +14,7 @@ const Body = z.object({
 
 // Streams one JSON event per line: progress first, then the checked answer.
 export const Route = createFileRoute("/api/ask")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

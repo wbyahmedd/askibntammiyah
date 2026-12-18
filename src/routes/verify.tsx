@@ -13,6 +13,7 @@ import { formatReference } from "@/lib/research-types";
 const booksQuery = queryOptions({ queryKey: ["books"], queryFn: () => listBooks() });
 
 export const Route = createFileRoute("/verify")({
+  staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(booksQuery),
   head: () => ({
     meta: [

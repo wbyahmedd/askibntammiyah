@@ -12,6 +12,7 @@ import { getRouteApi } from "@tanstack/react-router";
 const rootApi = getRouteApi("__root__");
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [{ title: "Admin Panel — Ibn Taymiyyah" }, { name: "robots", content: "noindex" }],
   }),
