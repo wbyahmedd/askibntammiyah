@@ -110,6 +110,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "google-site-verification",
         content: "RkNufcIHdJaKjb5pEouP9QU2J3f8vHpn1FE2jRzMhlI",
       },
+      {
+        name: "google-site-verification",
+        content: "TO5kXT8d9YNsOQqPvw-ZNU0rkD0s660531zF6ZIaq9A",
+      },
     ],
     links: [
       {
