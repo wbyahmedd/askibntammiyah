@@ -143,6 +143,10 @@ function RootShell({ children }: { children: ReactNode }) {
           name="google-site-verification"
           content="TO5kXT8d9YNsOQqPvw-ZNU0rkD0s660531zF6ZIaq9A"
         />
+        <meta
+          name="google-site-verification"
+          content="oXwn9SvvtK6yCXQcrwrVvZxF-cErrpuRwUKy1OGoSKg"
+        />
       </head>
       <body>
         {children}
