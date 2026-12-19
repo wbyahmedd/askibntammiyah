@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import {
   fetchBooks,
@@ -11,12 +12,22 @@ import {
 } from "./library.server";
 import { translatePassage } from "./translation.server";
 
+// Public, read-only responses can be reused by browsers and the hosting cache.
+// Failed reads never receive these headers, so errors are not cached deliberately.
+const METADATA_CACHE = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400";
+const PAGE_CACHE = "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800";
+const SEARCH_CACHE = "public, max-age=60, s-maxage=300, stale-while-revalidate=3600";
+
 export const listBooks = createServerFn({ method: "GET" }).handler(async () => {
-  return fetchBooks(publicDb());
+  const books = await fetchBooks(publicDb());
+  setResponseHeader("Cache-Control", METADATA_CACHE);
+  return books;
 });
 
 export const listFeaturedQuotes = createServerFn({ method: "GET" }).handler(async () => {
-  return fetchFeaturedQuotes(publicDb());
+  const quotes = await fetchFeaturedQuotes(publicDb());
+  setResponseHeader("Cache-Control", METADATA_CACHE);
+  return quotes;
 });
 
 export const getBookPage = createServerFn({ method: "GET" })
@@ -45,6 +56,7 @@ export const getBookPage = createServerFn({ method: "GET" })
       fetchPage(db, where, booksPromise),
     ]);
     const book = books.find((b) => b.id === data.bookId) ?? null;
+    setResponseHeader("Cache-Control", PAGE_CACHE);
     return { book, volumes, page };
   });
 
@@ -65,6 +77,7 @@ export const searchPassages = createServerFn({ method: "GET" })
       if (data.book) input.book = data.book;
       if (data.offset !== undefined) input.offset = data.offset;
       const res = await searchLibrary(publicDb(), input);
+      setResponseHeader("Cache-Control", SEARCH_CACHE);
       return { ...res, error: null as string | null };
     } catch (e) {
       console.error("search failed", e);

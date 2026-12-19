@@ -28,7 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
-
 ## Project rules
 
 - Quotations: Arabic shown as a quotation is always cut from the stored page text (`findSpan` in `src/lib/arabic.ts`), never taken from model output; book, volume and page come from the `passages`/`books` rows. Why: the model must not be able to fabricate a quote or reference.
@@ -41,3 +40,4 @@ use the editor.
 - Uploaded logo and backgrounds sit in the private `site-assets` bucket, readable in storage by admins only; `src/routes/api/site-asset/$.ts` serves a file with the service client only when a `site_settings` row names it, and `site_settings` is publicly readable only for the known picture keys. Why: the workspace blocks public buckets and visitors must not reach storage directly.
 - A first question with no earlier turns is answered from `answer_cache` when present (`src/lib/answer-cache.server.ts`); only answers with a checked quotation are stored. Why: repeated questions should not spend AI credits.
 - Book pages are translated on first request and saved in `passage_translations` (`src/lib/translation.server.ts`); Arabic stays the stored source and translations are always labelled as AI-made. Why: translating the whole library upfront would cost far more than readers ever open.
+- Public library GET functions use HTTP `Cache-Control`; account, admin and settings reads stay uncached, and no cross-request in-memory cache is used. Why: repeat public reads need less database work without leaking private data or relying on stateful workers.

@@ -13,5 +13,5 @@
 - [ ] Confirm the homepage's published LCP improvement — needs new visitor readings after publishing
 - [x] Reduce duplicate library/search reads and batch featured quotation reads
 - [x] Restore and verify loading — Cloud healthy; live homepage and five simultaneous preview page visits passed
-- [x] Assess current Cloud capacity — 64% memory, low connections, 29% disk; no current evidence requiring a resize
-- [ ] Verify sustained high-traffic capacity — needs production traffic measurements; five simultaneous visits are not a load benchmark
+- [x] Increase Cloud capacity from Tiny to Mini and cache public library reads with HTTP caching
+- [ ] Verify sustained high-traffic capacity — needs production traffic measurements; no check can guarantee unlimited visitors
