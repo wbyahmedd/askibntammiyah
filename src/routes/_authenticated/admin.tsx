@@ -20,31 +20,86 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 const ITEMS: { name: SettingName; title: string; help: string; wide: boolean }[] = [
-  { name: "logo", title: "Website logo", help: "Shown at the top left of every page and as the browser tab icon. A square picture works best.", wide: false },
-  { name: "heroBackground", title: "Home page banner background", help: "The picture behind the main heading on the home page. A dark tint is added so the text stays readable.", wide: true },
-  { name: "pageBackground", title: "Page background", help: "The picture behind the content of every page. Choose a light, calm picture so text stays readable.", wide: true },
+  {
+    name: "logo",
+    title: "Website logo",
+    help: "Shown at the top left of every page and as the browser tab icon. A square picture works best.",
+    wide: false,
+  },
+  {
+    name: "heroBackground",
+    title: "Home page banner background",
+    help: "The picture behind the main heading on the home page. A dark tint is added so the text stays readable.",
+    wide: true,
+  },
+  {
+    name: "pageBackground",
+    title: "Page background",
+    help: "The picture behind the content of every page. Choose a light, calm picture so text stays readable.",
+    wide: true,
+  },
 ];
 
-const EXT: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+const EXT: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
 const MAX_BYTES = 5 * 1024 * 1024;
 
-function PictureSetting({ item, current }: { item: (typeof ITEMS)[number]; current: string | null }) {
+/** Keep admin pictures sharp at their displayed size without multi-megabyte page downloads. */
+async function optimizedPicture(file: File, setting: SettingName): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const maxWidth = setting === "logo" ? 256 : 1920;
+    const maxHeight = setting === "logo" ? 256 : 1280;
+    const scale = Math.min(1, maxWidth / bitmap.width, maxHeight / bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context)
+      throw new Error("This browser could not prepare the picture. Please try another browser.");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error("The picture could not be prepared."))),
+        "image/webp",
+        0.84,
+      );
+    });
+  } finally {
+    bitmap.close();
+  }
+}
+
+function PictureSetting({
+  item,
+  current,
+}: {
+  item: (typeof ITEMS)[number];
+  current: string | null;
+}) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
 
   const save = useMutation({
     mutationFn: async (file: File) => {
-      const ext = EXT[file.type];
-      if (!ext) throw new Error("Please choose a PNG, JPG or WebP picture.");
+      if (!EXT[file.type]) throw new Error("Please choose a PNG, JPG or WebP picture.");
       if (file.size > MAX_BYTES) throw new Error("The picture must be smaller than 5 MB.");
-      const path = `${SETTING_KEYS[item.name].replace(/_path$/, "").replace(/_/g, "-")}-${Date.now()}.${ext}`;
+      const picture = await optimizedPicture(file, item.name);
+      const path = `${SETTING_KEYS[item.name].replace(/_path$/, "").replace(/_/g, "-")}-${Date.now()}.webp`;
       const up = await supabase.storage
         .from("site-assets")
-        .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+        .upload(path, picture, { contentType: "image/webp", cacheControl: "31536000" });
       if (up.error) throw new Error("The picture could not be uploaded.");
       const { error } = await supabase
         .from("site_settings")
-        .upsert({ key: SETTING_KEYS[item.name], value: path, updated_at: new Date().toISOString() });
+        .upsert({
+          key: SETTING_KEYS[item.name],
+          value: path,
+          updated_at: new Date().toISOString(),
+        });
       if (error) throw new Error("The picture was uploaded but could not be saved.");
       if (current) await supabase.storage.from("site-assets").remove([current]);
     },
@@ -57,7 +112,10 @@ function PictureSetting({ item, current }: { item: (typeof ITEMS)[number]; curre
 
   const reset = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("site_settings").delete().eq("key", SETTING_KEYS[item.name]);
+      const { error } = await supabase
+        .from("site_settings")
+        .delete()
+        .eq("key", SETTING_KEYS[item.name]);
       if (error) throw new Error("The default could not be restored.");
       if (current) await supabase.storage.from("site-assets").remove([current]);
     },
@@ -140,8 +198,8 @@ function AdminPage() {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <h1 className="text-4xl font-semibold">Admin Panel</h1>
       <p className="mt-2 text-muted-foreground">
-        Change the website's logo and background pictures. Changes appear for every visitor
-        straight away. Pictures: PNG, JPG or WebP, up to 5 MB.
+        Change the website's logo and background pictures. Changes appear for every visitor straight
+        away. Pictures: PNG, JPG or WebP, up to 5 MB.
       </p>
       <div className="mt-6 space-y-6">
         {ITEMS.map((item) => (

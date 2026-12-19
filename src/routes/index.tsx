@@ -25,8 +25,24 @@ const booksQuery = queryOptions({ queryKey: ["books"], queryFn: () => listBooks(
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  loader: ({ context }) => context.queryClient.ensureQueryData(booksQuery),
-  head: () => ({
+  loader: async ({ context, parentMatchPromise }) => {
+    const [books, parent] = await Promise.all([
+      context.queryClient.ensureQueryData(booksQuery),
+      parentMatchPromise,
+    ]);
+    return { books, heroBackground: parent.loaderData?.heroBackground ?? null };
+  },
+  head: ({ loaderData }) => ({
+    links: loaderData?.heroBackground
+      ? [
+          {
+            rel: "preload",
+            as: "image",
+            href: assetUrl(loaderData.heroBackground),
+            fetchPriority: "high",
+          },
+        ]
+      : [],
     meta: [
       { title: "Ibn Taymiyyah | ابن تيمية — Research His Writings With Exact Sources" },
       {
@@ -45,23 +61,65 @@ export const Route = createFileRoute("/")({
     ],
   }),
   component: Index,
-  errorComponent: () => <p className="p-8 text-center">The library could not be loaded. Please refresh.</p>,
+  errorComponent: () => (
+    <p className="p-8 text-center">The library could not be loaded. Please refresh.</p>
+  ),
   notFoundComponent: () => <p className="p-8 text-center">Page not found.</p>,
 });
 
 const SECTIONS = [
-  { to: "/ask", icon: MessageSquareQuote, title: "Ask Ibn Taymiyyah AI", text: "Ask a question and receive a source-based answer with exact quotations." },
-  { to: "/library", icon: Library, title: "Digital Library", text: "Browse every available book, volume by volume and page by page." },
-  { to: "/search", icon: Quote, title: "Search Quotations", text: "Find exact Arabic statements and partial phrases across all books." },
-  { to: "/quotes", icon: ScrollText, title: "Verified Quotes", text: "Well-known statements, each shown in the wording of its page with book, volume and page." },
-  { to: "/topics", icon: BookOpen, title: "Topic Explorer", text: "Aqeedah, Tawheed, Fiqh, Hadith, Tafsir, Bid'ah, Sufism, Philosophy." },
-  { to: "/verify", icon: ShieldCheck, title: "Reference Verification", text: "Paste a quotation or reference and check whether it is in his books." },
-  { to: "/compare", icon: GitCompare, title: "Compare Texts", text: "Place passages from different books side by side." },
-  { to: "/history", icon: History, title: "Research History", text: "Return to your saved conversations and searches." },
+  {
+    to: "/ask",
+    icon: MessageSquareQuote,
+    title: "Ask Ibn Taymiyyah AI",
+    text: "Ask a question and receive a source-based answer with exact quotations.",
+  },
+  {
+    to: "/library",
+    icon: Library,
+    title: "Digital Library",
+    text: "Browse every available book, volume by volume and page by page.",
+  },
+  {
+    to: "/search",
+    icon: Quote,
+    title: "Search Quotations",
+    text: "Find exact Arabic statements and partial phrases across all books.",
+  },
+  {
+    to: "/quotes",
+    icon: ScrollText,
+    title: "Verified Quotes",
+    text: "Well-known statements, each shown in the wording of its page with book, volume and page.",
+  },
+  {
+    to: "/topics",
+    icon: BookOpen,
+    title: "Topic Explorer",
+    text: "Aqeedah, Tawheed, Fiqh, Hadith, Tafsir, Bid'ah, Sufism, Philosophy.",
+  },
+  {
+    to: "/verify",
+    icon: ShieldCheck,
+    title: "Reference Verification",
+    text: "Paste a quotation or reference and check whether it is in his books.",
+  },
+  {
+    to: "/compare",
+    icon: GitCompare,
+    title: "Compare Texts",
+    text: "Place passages from different books side by side.",
+  },
+  {
+    to: "/history",
+    icon: History,
+    title: "Research History",
+    text: "Return to your saved conversations and searches.",
+  },
 ] as const;
 
 function Index() {
-  const books = Route.useLoaderData();
+  const { books, heroBackground } = Route.useLoaderData();
   const settings = rootApi.useLoaderData();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -87,22 +145,35 @@ function Index() {
   return (
     <div>
       <section
-        className={`relative border-b border-border bg-ink-deep bg-cover bg-center text-primary-foreground ${
-          settings.heroBackground ? "" : "bg-pattern"
+        className={`relative isolate overflow-hidden border-b border-border bg-ink-deep text-primary-foreground ${
+          heroBackground ? "" : "bg-pattern"
         }`}
-        style={
-          settings.heroBackground
-            ? { backgroundImage: `url("${assetUrl(settings.heroBackground)}")` }
-            : undefined
-        }
       >
-        {settings.heroBackground && <div className="absolute inset-0 bg-ink-deep/70" aria-hidden="true" />}
+        {heroBackground && (
+          <>
+            <img
+              src={assetUrl(heroBackground)}
+              alt=""
+              width={640}
+              height={640}
+              fetchPriority="high"
+              className="absolute inset-0 -z-20 size-full object-cover"
+            />
+            <div className="absolute inset-0 -z-10 bg-ink-deep/70" aria-hidden="true" />
+          </>
+        )}
         <div className="relative mx-auto max-w-4xl px-4 py-16 text-center sm:py-24">
-          <p dir="rtl" lang="ar" className="text-3xl text-gold [font-family:var(--font-arabic)] sm:text-4xl">
+          <p
+            dir="rtl"
+            lang="ar"
+            className="text-3xl text-gold [font-family:var(--font-arabic)] sm:text-4xl"
+          >
             شيخ الإسلام ابن تيمية
           </p>
           <h1 className="mt-3">
-            <span className="block text-5xl font-semibold tracking-[0.08em] sm:text-7xl">IBN TAYMIYYAH</span>
+            <span className="block text-5xl font-semibold tracking-[0.08em] sm:text-7xl">
+              IBN TAYMIYYAH
+            </span>
             <span className="mt-3 block text-xl font-medium text-primary-foreground/90 sm:text-2xl">
               Research His Writings With Exact Sources
             </span>
@@ -136,7 +207,8 @@ function Index() {
             </Button>
           </form>
           <p className="mt-4 text-sm text-primary-foreground/70">
-            {books.length} books · {pages.toLocaleString("en")} printed pages searched before every answer
+            {books.length} books · {pages.toLocaleString("en")} printed pages searched before every
+            answer
           </p>
         </div>
       </section>
@@ -225,11 +297,15 @@ function Index() {
         <section className="rounded-xl border border-gold/60 bg-parchment p-6">
           <h2 className="text-2xl font-semibold">How answers are sourced</h2>
           <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-relaxed">
-            <li>Your question is turned into Arabic search terms, and the stored book pages are searched.</li>
+            <li>
+              Your question is turned into Arabic search terms, and the stored book pages are
+              searched.
+            </li>
             <li>The assistant may answer only from the pages that were found.</li>
             <li>
               Every Arabic quotation is checked word for word against its page. Any quotation that
-              does not match is removed, and the Arabic you see is taken from the stored page itself.
+              does not match is removed, and the Arabic you see is taken from the stored page
+              itself.
             </li>
             <li>Book, volume and page come from the library record, never from the assistant.</li>
           </ol>

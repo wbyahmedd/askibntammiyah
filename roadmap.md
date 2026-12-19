@@ -9,3 +9,5 @@
 - [x] Admin panel for logo and background pictures; email sign-in; saved answers for repeated questions
 - [x] Google Search Console: site verified and sitemap submitted
 - [x] SEO review fixes: clearer homepage heading and sharing title, sitemap named in robots file, verified quotes page
+- [x] Homepage loading: prioritized banner, lightweight logo, parallel picture serving
+- [ ] Confirm the homepage's published LCP improvement — needs new visitor readings after publishing
