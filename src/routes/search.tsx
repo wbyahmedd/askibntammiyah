@@ -13,12 +13,12 @@ import { formatReference } from "@/lib/research-types";
 type S = { q?: string; mode?: SearchMode; book?: string; o?: number };
 const PAGE = 15;
 
-const booksQuery = queryOptions({ queryKey: ["books"], queryFn: () => listBooks() });
 const resultsQuery = (s: S) =>
   queryOptions({
     queryKey: ["search", s.q ?? "", s.mode ?? "phrase", s.book ?? "", s.o ?? 0],
     queryFn: async () => {
-      if (!s.q) return { hits: [], hasMore: false, error: null as string | null };
+      if (!s.q)
+        return { books: await listBooks(), hits: [], hasMore: false, error: null as string | null };
       const data: { q: string; mode: SearchMode; book?: string; offset?: number } = {
         q: s.q,
         mode: s.mode ?? "phrase",
@@ -50,11 +50,8 @@ export const Route = createFileRoute("/search")({
     if (deps.mode) s.mode = deps.mode;
     if (deps.book) s.book = deps.book;
     if (deps.o) s.o = deps.o;
-    const [books, results] = await Promise.all([
-      context.queryClient.ensureQueryData(booksQuery),
-      context.queryClient.ensureQueryData(resultsQuery(s)),
-    ]);
-    return { books, results };
+    const results = await context.queryClient.ensureQueryData(resultsQuery(s));
+    return { books: results.books, results };
   },
   head: () => ({
     meta: [
@@ -71,7 +68,9 @@ export const Route = createFileRoute("/search")({
     ],
   }),
   component: SearchPage,
-  errorComponent: () => <p className="p-8 text-center">The search could not be loaded. Please refresh.</p>,
+  errorComponent: () => (
+    <p className="p-8 text-center">The search could not be loaded. Please refresh.</p>
+  ),
   notFoundComponent: () => <p className="p-8 text-center">Page not found.</p>,
 });
 
@@ -171,8 +170,9 @@ function SearchPage() {
             </p>
           ) : results.hits.length === 0 ? (
             <p className="rounded-lg border border-border bg-card p-4">
-              No page contains this {(search.mode ?? "phrase") === "phrase" ? "exact phrase" : "wording"}.
-              Try fewer words, or switch to “All words”.
+              No page contains this{" "}
+              {(search.mode ?? "phrase") === "phrase" ? "exact phrase" : "wording"}. Try fewer
+              words, or switch to “All words”.
             </p>
           ) : (
             <>
@@ -181,7 +181,10 @@ function SearchPage() {
               </h2>
               <ul className="mt-4 space-y-4">
                 {results.hits.map((h) => (
-                  <li key={h.ref.id} className="rounded-xl border border-border bg-card p-4 shadow-soft">
+                  <li
+                    key={h.ref.id}
+                    className="rounded-xl border border-border bg-card p-4 shadow-soft"
+                  >
                     <p className="text-sm">
                       <RefLine passage={h.ref} />
                     </p>

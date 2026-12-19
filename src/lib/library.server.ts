@@ -115,9 +115,9 @@ export type SearchHit = {
 export async function searchLibrary(
   db: Db,
   input: { q: string; mode: SearchMode; book?: string | null; offset?: number; limit?: number },
-): Promise<{ hits: SearchHit[]; hasMore: boolean }> {
+): Promise<{ hits: SearchHit[]; hasMore: boolean; books: BookInfo[] }> {
   const tsq = buildTsQuery(input.q, input.mode);
-  if (!tsq) return { hits: [], hasMore: false };
+  if (!tsq) return { hits: [], hasMore: false, books: await fetchBooks(db) };
   const limit = input.limit ?? 15;
   const [rows, books] = await Promise.all([
     runSearch(db, tsq, { book: input.book ?? null, limit: limit + 1, offset: input.offset ?? 0 }),
@@ -128,12 +128,13 @@ export async function searchLibrary(
     const p = attachBook(r, map);
     return { ref: toRef(p), snippet: makeSnippet(p.content, input.q) };
   });
-  return { hits, hasMore: rows.length > limit };
+  return { hits, hasMore: rows.length > limit, books };
 }
 
 export async function fetchPage(
   db: Db,
   where: { bookId: string; seq?: number; volume?: number; page?: number },
+  knownBooks?: Promise<BookInfo[]>,
 ): Promise<Passage | null> {
   let q = db
     .from("passages")
@@ -143,7 +144,10 @@ export async function fetchPage(
   else if (where.volume !== undefined && where.page !== undefined)
     q = q.eq("volume", where.volume).eq("page", where.page);
   else q = q.eq("seq", 1);
-  const [{ data, error }, books] = await Promise.all([q.order("seq").limit(1), fetchBooks(db)]);
+  const [{ data, error }, books] = await Promise.all([
+    q.order("seq").limit(1),
+    knownBooks ?? fetchBooks(db),
+  ]);
   if (error) throw new Error(error.message);
   const row = data?.[0];
   if (!row) return null;
@@ -227,7 +231,9 @@ export async function verifyQuotation(
   if (distinctive.length >= 2) queries.add(distinctive.join(" | "));
 
   const found = new Map<number, RawPassage>();
-  const lists = await Promise.all([...queries].map((q) => runSearch(db, q, { limit: 6 }).catch(() => [])));
+  const lists = await Promise.all(
+    [...queries].map((q) => runSearch(db, q, { limit: 6 }).catch(() => [])),
+  );
   for (const list of lists) for (const r of list) found.set(r.id, r);
 
   const scored = [...found.values()]
@@ -251,27 +257,25 @@ export type FeaturedQuote = {
 
 /** Curated quotations for /quotes; each is shown only when its wording is on the stored page. */
 export async function fetchFeaturedQuotes(db: Db): Promise<FeaturedQuote[]> {
-  const [books, pages] = await Promise.all([
+  const [books, { data: pages, error }] = await Promise.all([
     fetchBooks(db),
-    Promise.all(
-      FEATURED_QUOTES.map(async (spec) => {
-        const { data, error } = await db
-          .from("passages")
-          .select("id, book_id, volume, page, seq, section, content")
-          .eq("book_id", spec.bookId)
-          .eq("volume", spec.volume)
-          .eq("page", spec.page)
-          .order("seq")
-          .limit(1);
-        if (error) throw new Error(error.message);
-        return data?.[0] ?? null;
-      }),
-    ),
+    db
+      .from("passages")
+      .select("id, book_id, volume, page, seq, section, content")
+      .or(
+        FEATURED_QUOTES.map(
+          (spec) => `and(book_id.eq.${spec.bookId},volume.eq.${spec.volume},page.eq.${spec.page})`,
+        ).join(","),
+      )
+      .order("seq"),
   ]);
+  if (error) throw new Error(error.message);
   const map = new Map(books.map((b) => [b.id, b]));
   const out: FeaturedQuote[] = [];
-  FEATURED_QUOTES.forEach((spec, i) => {
-    const row = pages[i];
+  FEATURED_QUOTES.forEach((spec) => {
+    const row = pages?.find(
+      (p) => p.book_id === spec.bookId && p.volume === spec.volume && p.page === spec.page,
+    );
     if (!row) return;
     const span = findSpan(row.content, spec.phrase);
     if (!span) return;

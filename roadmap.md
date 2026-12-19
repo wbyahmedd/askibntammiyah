@@ -11,3 +11,7 @@
 - [x] SEO review fixes: clearer homepage heading and sharing title, sitemap named in robots file, verified quotes page
 - [x] Homepage loading: prioritized banner, lightweight logo, parallel picture serving
 - [ ] Confirm the homepage's published LCP improvement — needs new visitor readings after publishing
+- [x] Reduce duplicate library/search reads and batch featured quotation reads
+- [x] Restore and verify loading — Cloud healthy; live homepage and five simultaneous preview page visits passed
+- [x] Assess current Cloud capacity — 64% memory, low connections, 29% disk; no current evidence requiring a resize
+- [ ] Verify sustained high-traffic capacity — needs production traffic measurements; five simultaneous visits are not a load benchmark

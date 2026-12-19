@@ -38,10 +38,11 @@ export const getBookPage = createServerFn({ method: "GET" })
     if (data.seq !== undefined) where.seq = data.seq;
     if (data.volume !== undefined) where.volume = data.volume;
     if (data.page !== undefined) where.page = data.page;
+    const booksPromise = fetchBooks(db);
     const [books, volumes, page] = await Promise.all([
-      fetchBooks(db),
+      booksPromise,
       fetchVolumes(db, data.bookId),
-      fetchPage(db, where),
+      fetchPage(db, where, booksPromise),
     ]);
     const book = books.find((b) => b.id === data.bookId) ?? null;
     return { book, volumes, page };
@@ -67,7 +68,12 @@ export const searchPassages = createServerFn({ method: "GET" })
       return { ...res, error: null as string | null };
     } catch (e) {
       console.error("search failed", e);
-      return { hits: [], hasMore: false, error: "The search could not be completed. Please try again." };
+      return {
+        books: [],
+        hits: [],
+        hasMore: false,
+        error: "The search could not be completed. Please try again.",
+      };
     }
   });
 
