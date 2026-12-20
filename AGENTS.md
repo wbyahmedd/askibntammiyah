@@ -34,6 +34,7 @@ use the editor.
 - `normalizeAr` in `src/lib/arabic.ts` mirrors the SQL function `public.normalize_ar`; change both together. Why: search queries and the stored index must fold text identically.
 - Retrieval is Postgres full-text search via `public.search_passages` (candidates capped before ranking). Why: common Arabic words otherwise make ranking take many seconds.
 - The assistant runs through `src/routes/api/ask.ts` (NDJSON progress stream) and `src/lib/research.server.ts` (plan queries, retrieve, answer, verify). Why: answers take long enough to need visible progress.
+- Question requests default to `library` mode in `src/lib/library-research.server.ts`, with no Gateway calls; `ai` mode is explicit and library results never enter the verified-answer cache. Why: source search must remain usable without generation credits and must not misrepresent keyword matches as scholarly answers.
 - Pages read first-screen data with `Route.useLoaderData()` (loader calls `ensureQueryData`). Why: the query cache is not sent to the browser, so `useSuspenseQuery` refetched and blanked the page after load.
 - Book texts come from the OpenITI corpus (Shamela editions); `books` and `passages` are read-only to visitors and loaded by import, not by the app.
 - Admin rights live in `public.user_roles` and are checked with `has_role()` in RLS; the owner's email gets the role from the `grant_owner_admin` trigger once confirmed. Why: client-side admin checks only decide what to show.

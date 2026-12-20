@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Default stored-text research without AI credit charges; optional paid AI mode clearly labelled
+
 - [x] Library of 119 books (60,484 pages) loaded with volume and page for every page
 - [x] Research assistant with checked quotations
 - [x] Library, quotation search, topics, verification, compare, history, optional sign-in

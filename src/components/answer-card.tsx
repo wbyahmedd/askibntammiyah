@@ -1,11 +1,7 @@
 import { ChevronDown, Download, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { CopyButton, OpenPageLink, ReferenceTable, RefLine } from "@/components/passage-bits";
 import { findSpan } from "@/lib/arabic";
 import {
@@ -64,6 +60,33 @@ export function AnswerCard({ answer }: { answer: ResearchAnswer }) {
     window.print();
   }
 
+  if (answer.mode === "library")
+    return (
+      <article className="space-y-5 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-7">
+        <h2 className="text-2xl font-semibold">Library search results</h2>
+        <p className="text-sm font-medium text-primary">No AI credits used</p>
+        <p dir="auto">{answer.question}</p>
+        <p>{answer.answer}</p>
+        {(answer.sourceMatches ?? []).map((match) => (
+          <section key={match.ref.id} className="space-y-3 border-t border-border pt-4">
+            <ReferenceTable passage={match.ref} />
+            {match.arabic && (
+              <div>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Source-page excerpt — may report another person's words; read the full context.
+                </p>
+                <p dir="rtl" className="arabic-text bg-parchment p-4">
+                  {match.arabic}
+                </p>
+              </div>
+            )}
+            <OpenPageLink passage={match.ref} />
+          </section>
+        ))}
+        <p className="text-xs text-muted-foreground">{answer.caveats}</p>
+      </article>
+    );
+
   return (
     <article
       ref={ref}
@@ -100,14 +123,18 @@ export function AnswerCard({ answer }: { answer: ResearchAnswer }) {
       </section>
 
       {!verified && (
-        <p role="note" className="rounded-md border border-gold bg-gold-soft/50 p-3 text-sm font-medium">
+        <p
+          role="note"
+          className="rounded-md border border-gold bg-gold-soft/50 p-3 text-sm font-medium"
+        >
           {UNVERIFIED_NOTICE}
         </p>
       )}
       {answer.rejectedQuotes > 0 && (
         <p role="note" className="text-sm text-muted-foreground">
           {answer.rejectedQuotes} proposed quotation{answer.rejectedQuotes > 1 ? "s" : ""} did not
-          match the page text word for word and {answer.rejectedQuotes > 1 ? "were" : "was"} removed.
+          match the page text word for word and {answer.rejectedQuotes > 1 ? "were" : "was"}{" "}
+          removed.
         </p>
       )}
 

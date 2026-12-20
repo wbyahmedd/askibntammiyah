@@ -70,6 +70,7 @@ function AskPage() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [language, setLanguage] = useState<AnswerLanguage>("en");
+  const [mode, setMode] = useState<"library" | "ai">("library");
   const [busy, setBusy] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const conversationRef = useRef<string | null>(null);
@@ -160,7 +161,7 @@ function AskPage() {
         const res = await fetch("/api/ask", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ question: text, language, history }),
+          body: JSON.stringify({ question: text, language, history, mode }),
           signal: controller.signal,
         });
         if (!res.ok || !res.body) throw new Error("request failed");
@@ -218,7 +219,7 @@ function AskPage() {
         abortRef.current = null;
       }
     },
-    [busy, language, patch, persist],
+    [busy, language, mode, patch, persist],
   );
 
   // A question passed in the address starts once.
@@ -309,13 +310,34 @@ function AskPage() {
           <div>
             <h1 className="text-4xl font-semibold">Ask Ibn Taymiyyah AI</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Answers are limited to what the stored pages of his books establish.
+              Library search uses no AI credits. AI answers are optional and require credits.
             </p>
           </div>
           <Button variant="outline" size="sm" className="lg:hidden" onClick={newConversation}>
             <Plus />
             New
           </Button>
+        </div>
+
+        <div className="no-print mt-4 rounded-lg border border-border bg-card p-3">
+          <label htmlFor="research-mode" className="mr-3 text-sm font-medium">
+            Research mode
+          </label>
+          <select
+            id="research-mode"
+            value={mode}
+            disabled={busy}
+            onChange={(e) => setMode(e.target.value as "library" | "ai")}
+            className="rounded-md border border-input bg-background px-2 py-1 text-sm"
+          >
+            <option value="library">Library search — no AI credits</option>
+            <option value="ai">AI answer — uses credits</option>
+          </select>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {mode === "library"
+              ? "Find source pages using Arabic terms or supported topics. No new AI answer or translation is generated. Hosting still uses Cloud credits."
+              : "AI answers and new translations spend credits. If credits run out, switch to Library search."}
+          </p>
         </div>
 
         <div className="mt-6 space-y-6">
@@ -351,7 +373,10 @@ function AskPage() {
               {t.answer ? (
                 <AnswerCard answer={t.answer} />
               ) : t.error ? (
-                <p role="alert" className="rounded-lg border border-destructive/40 bg-card p-4 text-sm">
+                <p
+                  role="alert"
+                  className="rounded-lg border border-destructive/40 bg-card p-4 text-sm"
+                >
                   {t.error}
                 </p>
               ) : (
@@ -361,7 +386,10 @@ function AskPage() {
                     {STAGE_TEXT[t.stage ?? "planning"]}
                   </p>
                   {t.detail && t.stage === "searching" && (
-                    <p dir="rtl" className="mt-2 text-sm text-muted-foreground [font-family:var(--font-arabic)]">
+                    <p
+                      dir="rtl"
+                      className="mt-2 text-sm text-muted-foreground [font-family:var(--font-arabic)]"
+                    >
                       {t.detail}
                     </p>
                   )}

@@ -266,8 +266,10 @@ async function writeAnswer(
 function failureMessage(e: unknown): string {
   if (e instanceof GatewayError) {
     console.error("AI gateway error", e.code, e.httpStatus, e.ids);
-    if (e.httpStatus === 402) return "The research assistant is out of AI credits. Please try again later.";
-    if (e.httpStatus === 429) return "The research assistant is busy right now. Please try again in a moment.";
+    if (e.httpStatus === 402)
+      return "AI answers are out of credits. Switch Research mode to Library search to find source pages without using AI credits.";
+    if (e.httpStatus === 429)
+      return "The research assistant is busy right now. Please try again in a moment.";
     return "The research assistant could not complete this request. Your question was not lost; please try again.";
   }
   console.error("research failed", e);

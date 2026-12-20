@@ -43,6 +43,8 @@ export type Quotation = {
 export type EvidenceStatus = "direct" | "inferred" | "not_found";
 
 export type ResearchAnswer = {
+  mode?: "library";
+  sourceMatches?: { ref: PassageRef; arabic: string }[];
   question: string;
   answer: string;
   status: EvidenceStatus;
@@ -67,11 +69,7 @@ export type AskEvent =
   | { type: "error"; message: string };
 
 export function formatReference(ref: PassageRef): string {
-  const parts = [
-    `${ref.bookTitleEn} (${ref.bookTitleAr})`,
-    `vol. ${ref.volume}`,
-    `p. ${ref.page}`,
-  ];
+  const parts = [`${ref.bookTitleEn} (${ref.bookTitleAr})`, `vol. ${ref.volume}`, `p. ${ref.page}`];
   if (ref.section) parts.push(`section: ${ref.section}`);
   const ed = [ref.editor ? `ed. ${ref.editor}` : null, ref.publisher, ref.edition]
     .filter(Boolean)
