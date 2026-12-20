@@ -22,13 +22,13 @@ export const Route = createFileRoute("/ask")({
   },
   head: () => ({
     meta: [
-      { title: "Ask Ibn Taymiyyah AI — Source-Based Answers" },
+      { title: "IBN TAMMIYAH — Source-Based Answers" },
       {
         name: "description",
         content:
           "Ask an Islamic question and receive an answer drawn from Ibn Taymiyyah's books with the exact Arabic quotation, translation and reference.",
       },
-      { property: "og:title", content: "Ask Ibn Taymiyyah AI" },
+      { property: "og:title", content: "IBN TAMMIYAH" },
       {
         property: "og:description",
         content: "Source-based answers with exact Arabic quotations and page references.",
@@ -70,7 +70,6 @@ function AskPage() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [language, setLanguage] = useState<AnswerLanguage>("en");
-  const [mode, setMode] = useState<"library" | "ai">("library");
   const [busy, setBusy] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const conversationRef = useRef<string | null>(null);
@@ -161,7 +160,7 @@ function AskPage() {
         const res = await fetch("/api/ask", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ question: text, language, history, mode }),
+          body: JSON.stringify({ question: text, language, history }),
           signal: controller.signal,
         });
         if (!res.ok || !res.body) throw new Error("request failed");
@@ -219,7 +218,7 @@ function AskPage() {
         abortRef.current = null;
       }
     },
-    [busy, language, mode, patch, persist],
+    [busy, language, patch, persist],
   );
 
   // A question passed in the address starts once.
@@ -308,10 +307,10 @@ function AskPage() {
       <div className="min-w-0">
         <div className="no-print flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-4xl font-semibold">Ask Ibn Taymiyyah AI</h1>
+            <h1 className="text-4xl font-semibold">IBN TAMMIYAH</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Library search uses no AI credits. Optional Google AI answers use the owner's Google
-              quota, not Lovable AI credits.
+              Book-based answers powered by Google AI, with Arabic quotations checked against
+              their source pages. No Lovable AI credits used.
             </p>
           </div>
           <Button variant="outline" size="sm" className="lg:hidden" onClick={newConversation}>
@@ -321,23 +320,10 @@ function AskPage() {
         </div>
 
         <div className="no-print mt-4 rounded-lg border border-border bg-card p-3">
-          <label htmlFor="research-mode" className="mr-3 text-sm font-medium">
-            Research mode
-          </label>
-          <select
-            id="research-mode"
-            value={mode}
-            disabled={busy}
-            onChange={(e) => setMode(e.target.value as "library" | "ai")}
-            className="rounded-md border border-input bg-background px-2 py-1 text-sm"
-          >
-            <option value="library">Library search — no AI credits</option>
-            <option value="ai">Google AI answer — no Lovable AI credits</option>
-          </select>
-          <p className="mt-2 text-xs text-muted-foreground">
-            {mode === "library"
-              ? "Find source pages using Arabic terms or supported topics. No new AI answer or translation is generated. Hosting still uses Cloud credits."
-              : "Google reads retrieved book pages to write an answer and checkable quotations. Google free-tier limits apply; if the quota runs out, library search is used instead. Hosting still uses Cloud credits."}
+          <p className="text-xs text-muted-foreground">
+            Google reads retrieved book pages to write an answer. Google quota limits apply;
+            if unavailable, clearly labelled library results are shown instead. Hosting still
+            uses Cloud credits. AI explanations should be reviewed against the sources.
           </p>
         </div>
 

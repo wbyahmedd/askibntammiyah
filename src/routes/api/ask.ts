@@ -1,12 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { runResearch } from "@/lib/research.server";
-import { runLibraryResearch } from "@/lib/library-research.server";
 import { cacheKey, readCachedAnswer, storeAnswer } from "@/lib/answer-cache.server";
 import type { AskEvent, ResearchAnswer } from "@/lib/research-types";
 
 const Body = z.object({
-  mode: z.enum(["library", "ai"]).default("library"),
   question: z.string().trim().min(3).max(1500),
   language: z.enum(["en", "ur", "ar"]),
   history: z
@@ -31,11 +29,6 @@ export const Route = createFileRoute("/api/ask")({
           async start(controller) {
             const emit = (e: AskEvent) =>
               controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
-            if (body.mode === "library") {
-              await runLibraryResearch(body, emit);
-              controller.close();
-              return;
-            }
             // A first question (no earlier turns) that was answered before costs no AI credits.
             const key =
               body.history.length === 0 ? await cacheKey(body.question, body.language) : null;

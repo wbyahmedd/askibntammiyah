@@ -1,10 +1,10 @@
 # Roadmap
 
-- [x] Connect optional research answers to Google; retain safe library fallback without workspace-billed generation
+- [x] Keep Google as the only Ask assistant, named IBN TAMMIYAH; retain safe library fallback without workspace-billed generation
 - [x] Verify a Google-generated answer — browser generated an answer about Jahmiyyah with an exact stored-page quotation and reference; 25 tests passed
 - [x] Withhold unsupported answers and reject separated editorial notes during quotation verification
 
-- [x] Default stored-text research without AI credit charges; optional paid AI mode clearly labelled
+- [x] Google book-based answers without Lovable AI credit charges; library search remains an availability fallback
 
 - [x] Library of 119 books (60,484 pages) loaded with volume and page for every page
 - [x] Research assistant with checked quotations
