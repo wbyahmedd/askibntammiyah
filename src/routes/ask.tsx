@@ -310,7 +310,7 @@ function AskPage() {
           <div>
             <h1 className="text-4xl font-semibold">Ask Ibn Taymiyyah AI</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Library search uses no AI credits. AI answers are optional and require credits.
+              Library search uses no AI credits. Optional Google AI answers use the owner's Google quota, not Lovable AI credits.
             </p>
           </div>
           <Button variant="outline" size="sm" className="lg:hidden" onClick={newConversation}>
@@ -331,12 +331,12 @@ function AskPage() {
             className="rounded-md border border-input bg-background px-2 py-1 text-sm"
           >
             <option value="library">Library search — no AI credits</option>
-            <option value="ai">AI answer — uses credits</option>
+            <option value="ai">Google AI answer — no Lovable AI credits</option>
           </select>
           <p className="mt-2 text-xs text-muted-foreground">
             {mode === "library"
               ? "Find source pages using Arabic terms or supported topics. No new AI answer or translation is generated. Hosting still uses Cloud credits."
-              : "AI answers and new translations spend credits. If credits run out, switch to Library search."}
+              : "Google reads retrieved book pages to write an answer and checkable quotations. Google free-tier limits apply; if the quota runs out, library search is used instead. Hosting still uses Cloud credits."}
           </p>
         </div>
 

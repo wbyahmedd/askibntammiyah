@@ -30,6 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 ## Project rules
 
+- Optional research AI uses direct Google Gemini calls in `google-ai.server.ts` with `GOOGLE_API_KEY`; never silently fall back to workspace-billed models. Why: the owner wants research generation to avoid Lovable AI credits.
+
 - Quotations: Arabic shown as a quotation is always cut from the stored page text (`findSpan` in `src/lib/arabic.ts`), never taken from model output; book, volume and page come from the `passages`/`books` rows. Why: the model must not be able to fabricate a quote or reference.
 - `normalizeAr` in `src/lib/arabic.ts` mirrors the SQL function `public.normalize_ar`; change both together. Why: search queries and the stored index must fold text identically.
 - Retrieval is Postgres full-text search via `public.search_passages` (candidates capped before ranking). Why: common Arabic words otherwise make ranking take many seconds.

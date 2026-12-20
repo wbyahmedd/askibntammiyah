@@ -1,4 +1,5 @@
-import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
+import { GoogleResearchError, googleJson } from "./google-ai.server";
+import { runLibraryResearch } from "./library-research.server";
 import { allTokens, buildTsQuery, findSpan, hasArabic } from "./arabic";
 import { attachBook, fetchBooks, publicDb, runSearch, toRef } from "./library.server";
 import type {
@@ -10,21 +11,9 @@ import type {
   ResearchAnswer,
 } from "./research-types";
 
-const MODEL = "openai/gpt-6-astra";
 const LANGUAGE_NAME: Record<AnswerLanguage, string> = { en: "English", ur: "Urdu", ar: "Arabic" };
 
 export type PriorTurn = { question: string; answer: string };
-
-async function collectJson(stream: AsyncIterable<{ type: string }>): Promise<unknown> {
-  let text = "";
-  for await (const ev of stream) {
-    if (ev.type === "response.output_text.delta") {
-      const delta = (ev as { delta?: unknown }).delta;
-      if (typeof delta === "string") text += delta;
-    }
-  }
-  return JSON.parse(text);
-}
 
 const PLAN_INSTRUCTIONS = `You prepare searches of a full-text database holding the Arabic books of Ibn Taymiyyah (d. 728 AH): Majmu' al-Fatawa, Minhaj al-Sunnah, Dar' Ta'arud al-'Aql wa al-Naql, and others.
 Given a user's question (in any language), return 5 to 8 short Arabic search queries likely to appear literally in his writing on that subject.
@@ -112,16 +101,11 @@ function historyText(history: PriorTurn[]): string {
 }
 
 async function planQueries(question: string, history: PriorTurn[]): Promise<string[]> {
-  const stream = await streamResponse({
-    model: MODEL,
-    instructions: PLAN_INSTRUCTIONS,
-    input: [{ role: "user", content: `${historyText(history)}Question: ${question}` }],
-    reasoning: { effort: "low" },
-    text: {
-      format: { type: "json_schema", name: "search_plan", schema: PLAN_SCHEMA, strict: true },
-    },
-  });
-  const parsed = (await collectJson(stream)) as { queries?: unknown };
+  const parsed = (await googleJson(
+    PLAN_INSTRUCTIONS,
+    `${historyText(history)}Question: ${question}`,
+    PLAN_SCHEMA,
+  )) as { queries?: unknown };
   const list = Array.isArray(parsed.queries) ? parsed.queries : [];
   return list
     .filter((q): q is string => typeof q === "string" && hasArabic(q))
@@ -247,30 +231,18 @@ async function writeAnswer(
         `[PASSAGE ${p.id}] ${p.bookTitleAr} (${p.bookTitleEn})${p.section ? ` — ${p.section}` : ""}\n${p.content}`,
     )
     .join("\n\n-----\n\n");
-  const stream = await streamResponse({
-    model: MODEL,
-    instructions: `${ANSWER_INSTRUCTIONS}\n\nWrite question, answer, translation, explanation and caveats in ${LANGUAGE_NAME[language]}. Arabic quotations stay in the original Arabic.`,
-    input: [
-      {
-        role: "user",
-        content: `${historyText(history)}Question: ${question}\n\nPASSAGES:\n\n${sources}`,
-      },
-    ],
-    text: {
-      format: { type: "json_schema", name: "research_answer", schema: ANSWER_SCHEMA, strict: true },
-    },
-  });
-  return (await collectJson(stream)) as ModelAnswer;
+  return (await googleJson(
+    `${ANSWER_INSTRUCTIONS}\n\nWrite question, answer, translation, explanation and caveats in ${LANGUAGE_NAME[language]}. Arabic quotations stay in the original Arabic.`,
+    `${historyText(history)}Question: ${question}\n\nPASSAGES:\n\n${sources}`,
+    ANSWER_SCHEMA,
+  )) as ModelAnswer;
 }
 
 function failureMessage(e: unknown): string {
-  if (e instanceof GatewayError) {
-    console.error("AI gateway error", e.code, e.httpStatus, e.ids);
-    if (e.httpStatus === 402)
-      return "AI answers are out of credits. Switch Research mode to Library search to find source pages without using AI credits.";
-    if (e.httpStatus === 429)
-      return "The research assistant is busy right now. Please try again in a moment.";
-    return "The research assistant could not complete this request. Your question was not lost; please try again.";
+  if (e instanceof GoogleResearchError) {
+    if (e.status === 401 || e.status === 403)
+      return "Google AI could not authorize this request. The site owner needs to check the Google key in Secrets. Library search is still available.";
+    return "Google AI is temporarily unavailable. Try Library search or ask again later.";
   }
   console.error("research failed", e);
   return "Something went wrong while researching. Please try again.";
@@ -308,6 +280,15 @@ export async function runResearch(
     emit({ type: "status", stage: "verifying" });
     emit({ type: "result", answer: verifyAnswer(model, passages, input.language, queries) });
   } catch (e) {
+    if ((e instanceof GoogleResearchError && (e.status === 429 || e.status === 402 || e.status >= 500)) || e instanceof TypeError || (e instanceof Error && e.name === "TimeoutError")) {
+      await runLibraryResearch(input, (event) => {
+        if (event.type === "result") {
+          event.answer.caveats = "Google AI is currently unavailable or its quota has been reached. Showing library search instead, not a generated answer. " + event.answer.caveats;
+        }
+        emit(event);
+      });
+      return;
+    }
     emit({ type: "error", message: failureMessage(e) });
   }
 }
