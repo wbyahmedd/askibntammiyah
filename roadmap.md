@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Connect optional research answers to Google and verify quota fallback without Lovable AI charges
+- [x] Connect optional research answers to Google; browser verified safe library fallback and 18 tests passed
+- [ ] Verify a Google-generated answer — Google's generation service returned unavailable during checks; model discovery accepted the key
 
 - [x] Default stored-text research without AI credit charges; optional paid AI mode clearly labelled
 

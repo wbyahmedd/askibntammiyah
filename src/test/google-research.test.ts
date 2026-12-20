@@ -28,6 +28,8 @@ describe("Google research recovery", () => {
     const events: AskEvent[] = [];
     await runResearch({ question: "التوسل", language: "en", history: [] }, (e) => events.push(e));
     expect(runLibraryResearch).not.toHaveBeenCalled();
-    expect(events).toContainEqual(expect.objectContaining({ type: "error", message: expect.stringContaining("Google key") }));
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: "error", message: expect.stringContaining("Google key") }),
+    );
   });
 });

@@ -310,7 +310,8 @@ function AskPage() {
           <div>
             <h1 className="text-4xl font-semibold">Ask Ibn Taymiyyah AI</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Library search uses no AI credits. Optional Google AI answers use the owner's Google quota, not Lovable AI credits.
+              Library search uses no AI credits. Optional Google AI answers use the owner's Google
+              quota, not Lovable AI credits.
             </p>
           </div>
           <Button variant="outline" size="sm" className="lg:hidden" onClick={newConversation}>

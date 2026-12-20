@@ -46,7 +46,7 @@ export async function runLibraryResearch(
     rejectedQuotes: 0,
     explanation: "",
     caveats:
-      "Library search uses literal terms and a limited topic vocabulary, not AI reasoning. Each question is searched independently. New translations and AI answers require AI credits; hosting still uses Cloud credits.",
+      "Library search uses literal terms and a limited topic vocabulary, not AI reasoning. Each question is searched independently. Optional Google answers use Google's quota; new library-page translations still use AI credits, and hosting uses Cloud credits.",
     additional: [],
     language: input.language,
     searched: terms ? [terms] : [],

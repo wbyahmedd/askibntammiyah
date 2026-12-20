@@ -280,10 +280,17 @@ export async function runResearch(
     emit({ type: "status", stage: "verifying" });
     emit({ type: "result", answer: verifyAnswer(model, passages, input.language, queries) });
   } catch (e) {
-    if ((e instanceof GoogleResearchError && (e.status === 429 || e.status === 402 || e.status >= 500)) || e instanceof TypeError || (e instanceof Error && e.name === "TimeoutError")) {
+    if (
+      (e instanceof GoogleResearchError &&
+        (e.status === 429 || e.status === 402 || e.status >= 500)) ||
+      e instanceof TypeError ||
+      (e instanceof Error && e.name === "TimeoutError")
+    ) {
       await runLibraryResearch(input, (event) => {
         if (event.type === "result") {
-          event.answer.caveats = "Google AI is currently unavailable or its quota has been reached. Showing library search instead, not a generated answer. " + event.answer.caveats;
+          event.answer.caveats =
+            "Google AI is currently unavailable or its quota has been reached. Showing library search instead, not a generated answer. " +
+            event.answer.caveats;
         }
         emit(event);
       });
