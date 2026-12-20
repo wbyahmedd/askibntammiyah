@@ -13,7 +13,7 @@ export async function googleJson(
   const key = process.env["GOOGLE_API_KEY"];
   if (!key) throw new GoogleResearchError(401);
   const response = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
     {
       method: "POST",
       signal: AbortSignal.timeout(60000),

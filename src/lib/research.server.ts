@@ -2,6 +2,7 @@ import { GoogleResearchError, googleJson } from "./google-ai.server";
 import { runLibraryResearch } from "./library-research.server";
 import { allTokens, buildTsQuery, findSpan, hasArabic } from "./arabic";
 import { attachBook, fetchBooks, publicDb, runSearch, toRef } from "./library.server";
+import { UNVERIFIED_NOTICE } from "./research-types";
 import type {
   AnswerLanguage,
   AskEvent,
@@ -143,14 +144,24 @@ export async function retrieve(question: string, queries: string[]): Promise<Pas
       score.set(r.id, (score.get(r.id) ?? 0) + weight / (1 + pos * 0.5));
     });
   };
-  const results = await Promise.all(
-    jobs.map((j) => runSearch(db, j.tsq, { limit: j.limit }).catch(() => [])),
-  );
+  const results: Parameters<typeof attachBook>[0][][] = [];
+  for (let i = 0; i < jobs.length; i += 6) {
+    results.push(
+      ...(await Promise.all(
+        jobs.slice(i, i + 6).map((j) => runSearch(db, j.tsq, { limit: j.limit }).catch(() => [])),
+      )),
+    );
+  }
   results.forEach((list, i) => add(list, jobs[i]?.weight ?? 1));
   if (rows.size < 8 && fallbacks.length > 0) {
-    const extra = await Promise.all(
-      fallbacks.map((f) => runSearch(db, f.tsq, { limit: 4 }).catch(() => [])),
-    );
+    const extra: Parameters<typeof attachBook>[0][][] = [];
+    for (let i = 0; i < fallbacks.length; i += 6) {
+      extra.push(
+        ...(await Promise.all(
+          fallbacks.slice(i, i + 6).map((f) => runSearch(db, f.tsq, { limit: 4 }).catch(() => [])),
+        )),
+      );
+    }
     extra.forEach((list) => add(list, 0.5));
   }
   return [...rows.values()]
@@ -184,7 +195,9 @@ export function verifyAnswer(
   let rejected = 0;
   for (const q of model.quotations) {
     const page = byId.get(q.passage_id);
-    const span = page ? findSpan(page.content, q.arabic_quote) : null;
+    // Exclude the edition's separated editorial notes, not just by instruction.
+    const sourceText = page?.content.split(/_{3,}/)[0] ?? "";
+    const span = page ? findSpan(sourceText, q.arabic_quote) : null;
     if (!page || !span) {
       rejected++;
       continue;
@@ -197,7 +210,11 @@ export function verifyAnswer(
     });
   }
   let status = model.status;
-  if (quotations.length === 0 && status === "direct") status = "not_found";
+  if (quotations.length === 0 || status === "not_found" || rejected > 0) {
+    // A remaining quote cannot establish claims based on a rejected quote.
+    status = "not_found";
+    quotations.length = 0;
+  }
   const quoted = new Set(quotations.map((q) => q.ref.id));
   const additional = [...new Set(model.additional_passage_ids)]
     .filter((id) => !quoted.has(id))
@@ -207,11 +224,11 @@ export function verifyAnswer(
     .map(toRef);
   return {
     question: model.question,
-    answer: model.answer,
+    answer: status === "not_found" ? UNVERIFIED_NOTICE : model.answer,
     status,
     quotations,
     rejectedQuotes: rejected,
-    explanation: model.explanation,
+    explanation: status === "not_found" ? "" : model.explanation,
     caveats: model.caveats,
     additional,
     language,

@@ -53,8 +53,48 @@ describe("quotation check", () => {
 
   it("drops a quotation attributed to a page that was never retrieved", () => {
     const m = model("الإيمان بما وصف به نفسه في كتابه");
-    m.quotations[0] = { passage_id: 999, arabic_quote: m.quotations[0]!.arabic_quote, translation: "t" };
+    m.quotations[0] = {
+      passage_id: 999,
+      arabic_quote: m.quotations[0]!.arabic_quote,
+      translation: "t",
+    };
     expect(verifyAnswer(m, [page], "en", []).quotations).toHaveLength(0);
+  });
+
+  it("withholds unsupported prose when the quotation fails verification", () => {
+    const res = verifyAnswer(model("هذا الكلام غير موجود"), [page], "en", []);
+    expect(res.answer).toBe(
+      "An exact quotation from Ibn Taymiyyah supporting this statement could not be verified.",
+    );
+    expect(res.explanation).toBe("");
+  });
+
+  it("rejects editorial text after a footnote separator", () => {
+    const source = { ...page, content: `${page.content}\n________\nهذا كلام المحقق وليس المؤلف` };
+    const res = verifyAnswer(model("هذا كلام المحقق وليس المؤلف"), [source], "en", []);
+    expect(res.quotations).toHaveLength(0);
+    expect(res.rejectedQuotes).toBe(1);
+    expect(res.status).toBe("not_found");
+  });
+
+  it("withholds the whole answer if only some of its proposed evidence is valid", () => {
+    const m = model("الإيمان بما وصف به نفسه في كتابه");
+    m.quotations.push({ passage_id: 7, arabic_quote: "هذا كلام مختلق", translation: "invented" });
+    const res = verifyAnswer(m, [page], "en", []);
+    expect(res.status).toBe("not_found");
+    expect(res.quotations).toHaveLength(0);
+    expect(res.answer).not.toBe(m.answer);
+  });
+
+  it("requires checked evidence for an inferred answer too", () => {
+    const res = verifyAnswer(
+      { ...model("missing"), status: "inferred", quotations: [] },
+      [page],
+      "en",
+      [],
+    );
+    expect(res.status).toBe("not_found");
+    expect(res.answer).not.toBe("a");
   });
 });
 

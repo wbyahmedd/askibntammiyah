@@ -1,7 +1,8 @@
 # Roadmap
 
-- [x] Connect optional research answers to Google; browser verified safe library fallback and 18 tests passed
-- [ ] Verify a Google-generated answer — Google's generation service returned unavailable during checks; model discovery accepted the key
+- [x] Connect optional research answers to Google; retain safe library fallback without workspace-billed generation
+- [x] Verify a Google-generated answer — browser generated an answer about Jahmiyyah with an exact stored-page quotation and reference; 25 tests passed
+- [x] Withhold unsupported answers and reject separated editorial notes during quotation verification
 
 - [x] Default stored-text research without AI credit charges; optional paid AI mode clearly labelled
 
