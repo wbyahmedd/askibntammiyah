@@ -44,4 +44,19 @@ describe("direct Google generation", () => {
     );
     await expect(googleJson("", "", {})).rejects.toBeInstanceOf(GoogleResearchError);
   });
+
+  it.each(["MAX_TOKENS", "SAFETY"])("rejects generation ending with %s", async (finishReason) => {
+    vi.stubEnv("GOOGLE_API_KEY", "test-key");
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({
+            candidates: [{ finishReason, content: { parts: [{ text: '{"content":"partial"}' }] } }],
+          }),
+        ),
+    );
+    await expect(googleJson("", "", {})).rejects.toMatchObject({ status: 502 });
+  });
 });

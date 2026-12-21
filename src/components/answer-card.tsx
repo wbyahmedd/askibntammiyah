@@ -183,6 +183,28 @@ export function AnswerCard({ answer }: { answer: ResearchAnswer }) {
         </section>
       ))}
 
+      {answer.status === "not_found" && (answer.sourceMatches?.length ?? 0) > 0 && (
+        <section className="space-y-4 border-t border-border pt-5">
+          <Heading>Related passages — not direct evidence</Heading>
+          <p className="text-sm text-muted-foreground">
+            These pages discuss related subject matter. They do not establish the claim in your
+            question and may report another person's words. Read the full context.
+          </p>
+          {answer.sourceMatches?.map((match) => (
+            <div key={match.ref.id} className="space-y-3 rounded-md border border-border p-4">
+              <ReferenceTable passage={match.ref} />
+              <p className="text-xs text-muted-foreground">
+                Related source-page excerpt, not a verified supporting quotation
+              </p>
+              <p dir="rtl" lang="ar" className="arabic-text whitespace-pre-line bg-parchment p-4">
+                {match.arabic}
+              </p>
+              <OpenPageLink passage={match.ref} />
+            </div>
+          ))}
+        </section>
+      )}
+
       {answer.explanation && (
         <section className="border-t border-border pt-5">
           <Heading>Explanation</Heading>

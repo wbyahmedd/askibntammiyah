@@ -96,6 +96,32 @@ describe("quotation check", () => {
     expect(res.status).toBe("not_found");
     expect(res.answer).not.toBe("a");
   });
+
+  it("shows selected related pages as reading, not supporting evidence", () => {
+    const m = {
+      ...model("missing"),
+      status: "not_found" as const,
+      quotations: [],
+      additional_passage_ids: [7, 999],
+    };
+    const res = verifyAnswer(m, [page], "en", []);
+    expect(res.status).toBe("not_found");
+    expect(res.quotations).toHaveLength(0);
+    expect(res.sourceMatches).toEqual([
+      { ref: expect.objectContaining({ id: 7 }), arabic: page.content },
+    ]);
+    expect(res.answer).not.toBe(m.answer);
+  });
+
+  it("does not invent related reading when Google selects none", () => {
+    const res = verifyAnswer(
+      { ...model("missing"), status: "not_found", quotations: [] },
+      [page],
+      "en",
+      [],
+    );
+    expect(res.sourceMatches).toBeUndefined();
+  });
 });
 
 describe("arabic search helpers", () => {

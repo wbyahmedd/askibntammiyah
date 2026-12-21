@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GoogleResearchError, googleJson } from "@/lib/google-ai.server";
-import { translatePassage } from "@/lib/translation.server";
+import { translatePassage, translationChunks } from "@/lib/translation.server";
 
 const mocks = vi.hoisted(() => ({
   cached: vi.fn(),
@@ -40,7 +40,7 @@ describe("Google library translations", () => {
     ["ur", "Urdu (in Urdu script)"],
     ["hi", "Hindi (in Devanagari script)"],
   ] as const)("translates and saves the full source in %s using Google", async (language, name) => {
-    vi.mocked(googleJson).mockResolvedValueOnce({ content: " translated page " });
+    vi.mocked(googleJson).mockResolvedValueOnce({ content: " translated page ", complete: true });
     expect(await translatePassage(7, language)).toEqual({
       ok: true,
       content: "translated page",
@@ -49,7 +49,7 @@ describe("Google library translations", () => {
     expect(googleJson).toHaveBeenCalledWith(
       expect.stringContaining(`Target language: ${name}.`),
       "النص العربي\n________\nحاشية",
-      expect.objectContaining({ required: ["content"] }),
+      expect.objectContaining({ required: ["content", "complete"] }),
     );
     expect(mocks.upsert).toHaveBeenCalledWith({
       passage_id: 7,
@@ -94,12 +94,45 @@ describe("Google library translations", () => {
     },
   );
 
-  it("never silently truncates a long Arabic page", async () => {
-    mocks.page.mockResolvedValueOnce({ data: { content: "ا".repeat(14001) }, error: null });
+  it("translates every part of a long page and saves only the complete result", async () => {
+    const source = "نص عربي\n".repeat(2200);
+    mocks.page.mockResolvedValueOnce({ data: { content: source }, error: null });
+    vi.mocked(googleJson)
+      .mockResolvedValueOnce({ content: "Part one", complete: true })
+      .mockResolvedValueOnce({ content: "Part two", complete: true });
     expect(await translatePassage(7, "en")).toMatchObject({
-      ok: false,
-      error: expect.stringContaining("too long"),
+      ok: true,
+      content: "Part one\n\nPart two",
     });
-    expect(googleJson).not.toHaveBeenCalled();
+    expect(
+      vi
+        .mocked(googleJson)
+        .mock.calls.map((call) => call[1])
+        .join(""),
+    ).toBe(source.trim());
+    expect(googleJson).toHaveBeenCalledTimes(2);
+    expect(mocks.upsert).toHaveBeenCalledOnce();
+  });
+
+  it("never saves a partial translation if a later part fails", async () => {
+    mocks.page.mockResolvedValueOnce({ data: { content: "ا".repeat(14001) }, error: null });
+    vi.mocked(googleJson)
+      .mockResolvedValueOnce({ content: "First part", complete: true })
+      .mockRejectedValueOnce(new GoogleResearchError(429));
+    expect(await translatePassage(7, "en")).toMatchObject({ ok: false });
+    expect(mocks.upsert).not.toHaveBeenCalled();
+  });
+
+  it("rejects output that Google labels incomplete", async () => {
+    vi.mocked(googleJson).mockResolvedValueOnce({ content: "Partial", complete: false });
+    expect(await translatePassage(7, "ur")).toMatchObject({ ok: false });
+    expect(mocks.upsert).not.toHaveBeenCalled();
+  });
+
+  it("preserves all source characters when splitting", () => {
+    const source = "سطر من الكتاب\n".repeat(3000);
+    const chunks = translationChunks(source);
+    expect(chunks.join("")).toBe(source);
+    expect(chunks.every((chunk) => chunk.length <= 14000)).toBe(true);
   });
 });

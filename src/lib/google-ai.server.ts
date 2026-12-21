@@ -27,8 +27,11 @@ export async function googleJson(
   );
   if (!response.ok) throw new GoogleResearchError(response.status);
   const body = (await response.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
+    candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
   };
+  const finish = body.candidates?.[0]?.finishReason;
+  // Never treat truncated or safety-blocked generation as a complete translation or answer.
+  if (finish && finish !== "STOP") throw new GoogleResearchError(502);
   const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
   if (!text) throw new GoogleResearchError(502);
   try {
