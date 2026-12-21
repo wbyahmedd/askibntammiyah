@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Switch new library translations to Google AI; all 36 tests pass, including language support, saved copies and safe quota failures; Hindi reading checked in browser
+
 - [x] Keep Google as the only Ask assistant, named IBN TAMMIYAH; retain safe library fallback without workspace-billed generation
 - [x] Verify a Google-generated answer — browser generated an answer about Jahmiyyah with an exact stored-page quotation and reference; 25 tests passed
 - [x] Withhold unsupported answers and reject separated editorial notes during quotation verification
