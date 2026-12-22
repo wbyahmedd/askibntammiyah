@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add three short Google busy retries, then one Google-key backup attempt for questions and translations; retry-limit tests passed and backup Gemini structured generation succeeded
+
 - [x] Improve both Google flows: bounded related-subject search, safe source labels and complete long-page translation; 46 tests passed; browser checked current/next Urdu pages and a real question returning related passages without claiming direct evidence
 
 - [x] Switch new library translations to Google AI; all 36 tests pass, including language support, saved copies and safe quota failures; Hindi reading checked in browser
