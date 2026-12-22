@@ -60,8 +60,14 @@ export const Route = createFileRoute("/library/$bookId")({
     meta: loaderData
       ? [
           { title: `${loaderData.book.titleEn} — Ibn Taymiyyah Digital Library` },
-          { name: "description", content: `${loaderData.book.description} Read it page by page in Arabic, English, Urdu or Hindi.` },
-          { property: "og:title", content: `${loaderData.book.titleEn} — ${loaderData.book.titleAr}` },
+          {
+            name: "description",
+            content: `${loaderData.book.description} Read it page by page in Arabic, English, Urdu or Hindi.`,
+          },
+          {
+            property: "og:title",
+            content: `${loaderData.book.titleEn} — ${loaderData.book.titleAr}`,
+          },
           { property: "og:description", content: loaderData.book.description },
           { property: "og:type", content: "book" },
           { name: "twitter:card", content: "summary_large_image" },
@@ -69,7 +75,9 @@ export const Route = createFileRoute("/library/$bookId")({
       : [{ title: "Book — Ibn Taymiyyah Digital Library" }, { name: "robots", content: "noindex" }],
   }),
   component: BookPage,
-  errorComponent: () => <p className="p-8 text-center">This page could not be loaded. Please refresh.</p>,
+  errorComponent: () => (
+    <p className="p-8 text-center">This page could not be loaded. Please refresh.</p>
+  ),
   notFoundComponent: () => (
     <div className="p-10 text-center">
       <p className="text-lg">This book is not in the library.</p>
@@ -98,7 +106,11 @@ function BookPage() {
       <Link to="/library" className="text-sm text-primary underline-offset-4 hover:underline">
         ← Digital Library
       </Link>
-      <p dir="rtl" lang="ar" className="mt-4 text-3xl leading-relaxed [font-family:var(--font-arabic)]">
+      <p
+        dir="rtl"
+        lang="ar"
+        className="mt-4 text-3xl leading-relaxed [font-family:var(--font-arabic)]"
+      >
         {book.titleAr}
       </p>
       <h1 className="text-4xl font-semibold">{book.titleEn}</h1>
@@ -213,11 +225,16 @@ function BookPage() {
               {page.content}
             </div>
           ) : (
-            <TranslatedPage key={`${page.id}-${lang}`} passageId={page.id} language={lang} original={page.content} />
+            <TranslatedPage
+              key={`${page.id}-${lang}`}
+              passageId={page.id}
+              language={lang}
+              original={page.content}
+            />
           )}
           <p className="mt-2 text-xs text-muted-foreground">
-            Numbered notes and text below a line of underscores are the editor's footnotes, not
-            Ibn Taymiyyah's words. No scanned page image is available for this page.
+            Numbered notes and text below a line of underscores are the editor's footnotes, not Ibn
+            Taymiyyah's words. No scanned page image is available for this page.
           </p>
           <div className="mt-4 flex justify-between gap-2">
             {page.seq > 1 ? (
@@ -276,13 +293,20 @@ function TranslatedPage({
         wording and may contain mistakes: quote and cite from the Arabic text.
       </p>
       {q.isPending ? (
-        <p role="status" className="mt-3 rounded-xl border border-border bg-card p-5 text-muted-foreground sm:p-8">
-          Translating this page into {info?.name}… This takes a little while the first time, then it
-          is saved for every reader.
+        <p
+          role="status"
+          className="mt-3 rounded-xl border border-border bg-card p-5 text-muted-foreground sm:p-8"
+        >
+          The website is translating this page into {info?.name}… This takes a little while the
+          first time, then it is saved for every reader.
         </p>
       ) : failed ? (
         <div role="alert" className="mt-3 rounded-xl border border-border bg-card p-5 sm:p-8">
-          <p>{result && !result.ok ? result.error : "This page could not be translated. Please try again."}</p>
+          <p>
+            {result && !result.ok
+              ? result.error
+              : "This page could not be translated. Please try again."}
+          </p>
           <Button type="button" variant="outline" className="mt-3" onClick={() => void q.refetch()}>
             Try again
           </Button>
@@ -296,7 +320,11 @@ function TranslatedPage({
             dir={info?.dir}
             lang={language}
             className={`mt-2 whitespace-pre-line rounded-xl border border-border bg-card p-5 shadow-soft sm:p-8 ${
-              language === "ur" ? "urdu-text" : language === "hi" ? "hindi-text" : "text-lg leading-8"
+              language === "ur"
+                ? "urdu-text"
+                : language === "hi"
+                  ? "hindi-text"
+                  : "text-lg leading-8"
             }`}
           >
             {result.content}
@@ -305,7 +333,9 @@ function TranslatedPage({
       ) : null}
       <details className="mt-4 rounded-xl border border-border bg-card">
         <summary className="cursor-pointer px-5 py-3 font-semibold">Original Arabic text</summary>
-        <div className="arabic-text whitespace-pre-line border-t border-border p-5 sm:p-8">{original}</div>
+        <div className="arabic-text whitespace-pre-line border-t border-border p-5 sm:p-8">
+          {original}
+        </div>
       </details>
     </div>
   );

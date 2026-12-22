@@ -29,7 +29,7 @@ describe("Google research recovery", () => {
     await runResearch({ question: "التوسل", language: "en", history: [] }, (e) => events.push(e));
     expect(runLibraryResearch).not.toHaveBeenCalled();
     expect(events).toContainEqual(
-      expect.objectContaining({ type: "error", message: expect.stringContaining("Google key") }),
+      expect.objectContaining({ type: "error", message: expect.stringContaining("service key") }),
     );
   });
 });

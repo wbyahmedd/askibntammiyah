@@ -95,13 +95,13 @@ export async function translatePassage(
         return {
           ok: false,
           error:
-            "Google AI could not authorize the translation. The site owner needs to check the Google key. The Arabic text is still available.",
+            "The website could not authorize the translation service. The site owner needs to check the service key. The Arabic text is still available.",
         };
       if (e.status === 429 || e.status === 402)
         return {
           ok: false,
           error:
-            "Google AI's translation quota is currently unavailable. Please try again later. The Arabic text is still available.",
+            "The website's translation service has reached its usage limit. Please try again later. The Arabic text is still available.",
         };
     } else {
       console.error("translation failed", e);

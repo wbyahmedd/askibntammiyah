@@ -293,8 +293,8 @@ async function writeAnswer(
 function failureMessage(e: unknown): string {
   if (e instanceof GoogleResearchError) {
     if (e.status === 401 || e.status === 403)
-      return "Google AI could not authorize this request. The site owner needs to check the Google key in Secrets. Library search is still available.";
-    return "Google AI is temporarily unavailable. Try Library search or ask again later.";
+      return "The website could not authorize the answer service. The site owner needs to check the service key in Secrets. Library search is still available.";
+    return "The answer service is temporarily unavailable. Try Library search or ask again later.";
   }
   console.error("research failed", e);
   return "Something went wrong while researching. Please try again.";
@@ -372,7 +372,7 @@ export async function runResearch(
       await runLibraryResearch(input, (event) => {
         if (event.type === "result") {
           event.answer.caveats =
-            "Google AI is currently unavailable or its quota has been reached. Showing library search instead, not a generated answer. " +
+            "The answer service is currently unavailable or its usage limit has been reached. Showing library search instead, not a generated answer. " +
             event.answer.caveats;
         }
         emit(event);

@@ -70,8 +70,8 @@ describe("Google library translations", () => {
   });
 
   it.each([
-    [429, "quota"],
-    [403, "Google key"],
+    [429, "usage limit"],
+    [403, "service key"],
   ] as const)(
     "reports Google %s without saving or switching providers",
     async (status, message) => {

@@ -50,7 +50,7 @@ type Turn = {
 };
 
 const STAGE_TEXT: Record<string, string> = {
-  planning: "Working out what to search for…",
+  planning: "Finding the answer in the books…",
   searching: "Searching the books…",
   reading: "Reading the pages that were found…",
   verifying: "Checking each quotation against its page…",
@@ -309,8 +309,8 @@ function AskPage() {
           <div>
             <h1 className="text-4xl font-semibold">IBN TAMMIYAH</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Book-based answers powered by Google AI, with Arabic quotations checked against
-              their source pages. No Lovable AI credits used.
+              The website finds answers in Ibn Taymiyyah's books, with Arabic quotations checked
+              against their source pages.
             </p>
           </div>
           <Button variant="outline" size="sm" className="lg:hidden" onClick={newConversation}>
@@ -321,9 +321,9 @@ function AskPage() {
 
         <div className="no-print mt-4 rounded-lg border border-border bg-card p-3">
           <p className="text-xs text-muted-foreground">
-            Google reads retrieved book pages to write an answer. Google quota limits apply;
-            if unavailable, clearly labelled library results are shown instead. Hosting still
-            uses Cloud credits. AI explanations should be reviewed against the sources.
+            Answers are drawn from retrieved book pages. If an answer cannot be generated, clearly
+            labelled library results are shown instead. Explanations should be reviewed against the
+            sources.
           </p>
         </div>
 
