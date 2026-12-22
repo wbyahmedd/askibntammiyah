@@ -288,10 +288,6 @@ function TranslatedPage({
 
   return (
     <div className="mt-4">
-      <p className="rounded-md border border-gold bg-gold-soft/50 px-3 py-2 text-sm">
-        {info?.name} translation made by AI from the Arabic below. It is not Ibn Taymiyyah's own
-        wording and may contain mistakes: quote and cite from the Arabic text.
-      </p>
       {q.isPending ? (
         <p
           role="status"
