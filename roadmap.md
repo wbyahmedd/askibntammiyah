@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Improve both Google flows: bounded related-subject search, safe source labels, complete long-page translation, and browser checks
+- [x] Improve both Google flows: bounded related-subject search, safe source labels and complete long-page translation; 46 tests passed; browser checked current/next Urdu pages and a real question returning related passages without claiming direct evidence
 
 - [x] Switch new library translations to Google AI; all 36 tests pass, including language support, saved copies and safe quota failures; Hindi reading checked in browser
 
