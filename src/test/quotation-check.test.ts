@@ -31,6 +31,22 @@ const model = (quote: string) => ({
 });
 
 describe("quotation check", () => {
+  it("preserves multiple verified quotations and detailed analysis without changing stored wording", () => {
+    const m = model("الإيمان بما وصف به نفسه في كتابه");
+    m.quotations.push({
+      passage_id: 7,
+      arabic_quote: "من غير تحريف ولا تعطيل",
+      translation: "Without distortion or negation",
+    });
+    m.answer = "A direct conclusion.\n\nA detailed supporting discussion.";
+    m.explanation = "1. First quotation explained.\n\n2. Second quotation explained.";
+    const res = verifyAnswer(m, [page], "en", []);
+    expect(res.status).toBe("direct");
+    expect(res.quotations).toHaveLength(2);
+    expect(res.answer).toBe(m.answer);
+    expect(res.explanation).toBe(m.explanation);
+    for (const q of res.quotations) expect(page.content).toContain(q.arabic);
+  });
   it("accepts a quotation that is on the page and shows the page's own wording", () => {
     const res = verifyAnswer(
       model("الإيمان بما وصف به نفسه في كتابه، وبما وصفه به رسوله"),

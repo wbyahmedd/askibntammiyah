@@ -117,7 +117,7 @@ export function AnswerCard({ answer }: { answer: ResearchAnswer }) {
             {STATUS_LABEL[answer.status]}
           </span>
         </div>
-        <p dir="auto" className="leading-relaxed">
+        <p dir="auto" className="whitespace-pre-line leading-relaxed">
           {answer.answer}
         </p>
       </section>
@@ -153,7 +153,7 @@ export function AnswerCard({ answer }: { answer: ResearchAnswer }) {
           </div>
           <div>
             <Heading>Translation</Heading>
-            <p dir="auto" className="leading-relaxed italic">
+            <p dir="auto" className="whitespace-pre-line leading-relaxed italic">
               {q.translation}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">

@@ -82,6 +82,12 @@ describe("bounded related subject research", () => {
       events.push(e),
     );
     expect(googleJson).toHaveBeenCalledTimes(2);
+    const instructions = vi.mocked(googleJson).mock.calls[1]?.[0] ?? "";
+    expect(instructions).toContain("3 to 8 distinct, relevant quotations");
+    expect(instructions).toContain("400 to 800 words across answer and explanation");
+    expect(instructions).toContain("Never repeat a quotation");
+    expect(instructions).toContain("numbered quotation supports each main point");
+    expect(instructions).toContain("one authentic quotation is better than many doubtful ones");
     expect(events).toContainEqual(
       expect.objectContaining({
         type: "result",
