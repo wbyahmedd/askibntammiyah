@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Correct Library counts using distinct printed-page references and preserve navigation through every text segment; browser checks and 58 tests passed
+- [x] Audit all 119 recorded source editions; restore 45 missing page records and two truncated pages; verify all repairs and volume coverage
+- [ ] Verify completeness against physical editions, including omitted front matter and index volumes — requires complete verified source editions or scans, not invented gap-fill text
+
 - [x] Add three short Google busy retries, then one Google-key backup attempt for questions and translations; retry-limit tests passed and backup Gemini structured generation succeeded
 
 - [x] Improve both Google flows: bounded related-subject search, safe source labels and complete long-page translation; 46 tests passed; browser checked current/next Urdu pages and a real question returning related passages without claiming direct evidence

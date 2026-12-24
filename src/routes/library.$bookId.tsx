@@ -12,6 +12,7 @@ import {
   type TranslationLanguage,
 } from "@/lib/translation";
 import { formatReference } from "@/lib/research-types";
+import { readingSegmentCount } from "@/lib/library-counts";
 
 type PageSearch = { seq?: number; v?: number; p?: number; lang?: ReadingLanguage };
 
@@ -247,7 +248,7 @@ function BookPage() {
             ) : (
               <span />
             )}
-            {page.seq < book.pageCount && (
+            {page.seq < readingSegmentCount(volumes) && (
               <Button asChild variant="outline">
                 <Link from={Route.fullPath} to="." search={withLang({ seq: page.seq + 1 })}>
                   Next page

@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.library_source_repair_staging IS 'DEPRECATED: source-backed repair batch applied and verified; retained privately for audit, never used by the app.';

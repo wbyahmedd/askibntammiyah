@@ -122,6 +122,34 @@ export type Database = {
         }
         Relationships: []
       }
+      library_source_repair_staging: {
+        Row: {
+          book_id: string
+          content: string
+          page: number
+          passage_id: number | null
+          sort_position: number
+          volume: number
+        }
+        ComputedFields: never
+        Insert: {
+          book_id: string
+          content: string
+          page: number
+          passage_id?: number | null
+          sort_position: number
+          volume: number
+        }
+        Update: {
+          book_id?: string
+          content?: string
+          page?: number
+          passage_id?: number | null
+          sort_position?: number
+          volume?: number
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           answer: Json | null

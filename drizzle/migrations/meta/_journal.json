@@ -64,6 +64,20 @@
       "when": 1797476414525,
       "tag": "0008_tighten_site_settings_and_site_pictures_read",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798122776481,
+      "tag": "0009_library_source_repair_staging",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798122897098,
+      "tag": "0010_retire_library_source_repair_staging",
+      "breakpoints": true
     }
   ]
 }

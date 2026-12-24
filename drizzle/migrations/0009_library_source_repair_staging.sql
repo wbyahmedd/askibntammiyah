@@ -1,0 +1,1 @@
+CREATE TABLE public.library_source_repair_staging (passage_id bigint, book_id text NOT NULL, volume integer NOT NULL, page integer NOT NULL, sort_position numeric NOT NULL, content text NOT NULL); GRANT ALL ON public.library_source_repair_staging TO service_role; ALTER TABLE public.library_source_repair_staging ENABLE ROW LEVEL SECURITY;
